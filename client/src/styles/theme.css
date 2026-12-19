@@ -1,0 +1,30 @@
+/* The only file in the client that may contain colour values. */
+@import 'tailwindcss';
+
+@theme {
+  /* Removes Tailwind's default palette, so only the colours below have classes. */
+  --color-*: initial;
+
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4f6f8;
+  --color-line: #dde2e8;
+  --color-ink: #17202a;
+  --color-ink-muted: #5b6775;
+  --color-accent: #2456c9;
+  --color-accent-contrast: #ffffff;
+  --color-success: #1b7f4b;
+  --color-warning: #9a6200;
+  --color-danger: #b3261e;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
