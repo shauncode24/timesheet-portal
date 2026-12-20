@@ -9,6 +9,7 @@ import HomePage from '../pages/HomePage.jsx';
 import LoginPage from '../pages/LoginPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
+import MonthlyPage from '../pages/reports/MonthlyPage.jsx';
 import MySummaryPage from '../pages/reports/MySummaryPage.jsx';
 import TimesheetPage from '../pages/timesheet/TimesheetPage.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
@@ -28,6 +29,7 @@ export default function AppRoutes() {
           <Route path="change-password" element={<ChangePasswordPage />} />
           <Route element={<RoleRoute roles={REVIEWER_ROLES} />}>
             <Route path="approvals" element={<ApprovalsPage />} />
+            <Route path="reports/monthly" element={<MonthlyPage />} />
           </Route>
           <Route element={<RoleRoute roles={ADMIN_ROLES} />}>
             <Route path="admin/employees" element={<EmployeesPage />} />
