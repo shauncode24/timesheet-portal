@@ -9,6 +9,7 @@ import HomePage from '../pages/HomePage.jsx';
 import LoginPage from '../pages/LoginPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
+import CompliancePage from '../pages/reports/CompliancePage.jsx';
 import EmployeeTotalsPage from '../pages/reports/EmployeeTotalsPage.jsx';
 import MonthlyPage from '../pages/reports/MonthlyPage.jsx';
 import MySummaryPage from '../pages/reports/MySummaryPage.jsx';
@@ -34,6 +35,7 @@ export default function AppRoutes() {
             <Route path="reports/monthly" element={<MonthlyPage />} />
             <Route path="reports/employees" element={<EmployeeTotalsPage />} />
             <Route path="reports/projects" element={<ProjectTotalsPage />} />
+            <Route path="reports/compliance" element={<CompliancePage />} />
           </Route>
           <Route element={<RoleRoute roles={ADMIN_ROLES} />}>
             <Route path="admin/employees" element={<EmployeesPage />} />

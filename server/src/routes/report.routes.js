@@ -38,3 +38,9 @@ reportRoutes.get(
   validate(schemas.totalsSchema),
   asyncHandler(reportController.projectTotals),
 );
+reportRoutes.get(
+  '/compliance',
+  reviewers,
+  validate(schemas.complianceSchema),
+  asyncHandler(reportController.compliance),
+);

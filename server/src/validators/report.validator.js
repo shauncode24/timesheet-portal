@@ -30,3 +30,5 @@ export const monthlySchema = {
 export const totalsSchema = {
   query: z.object({ ...range, status: status.optional(), format }),
 };
+
+export const complianceSchema = { query: z.object(range) };

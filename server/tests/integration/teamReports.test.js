@@ -21,6 +21,7 @@ describe('access', () => {
     'monthly?month=2026-03',
     'employees?from=2026-03-01&to=2026-03-31',
     'projects?from=2026-03-01&to=2026-03-31',
+    'compliance?from=2026-03-01&to=2026-03-31',
   ])('closes %s to employees', async (path) => {
     const res = await request(app).get(`/api/reports/${path}`).set(bearer(fixture.alice));
 
@@ -173,5 +174,27 @@ describe('project totals (R4)', () => {
       ['ONE', 'First, "quoted"', '25.25', '2'],
       ['TWO', 'Second', '9', '2'],
     ]);
+  });
+});
+
+describe('compliance (R5)', () => {
+  const week = { from: '2026-03-02', to: '2026-03-08' };
+
+  it('lists missing and under-8 working days, skipping holidays and weekends', async () => {
+    const { data } = (await get('compliance', week)).body;
+    const rows = Object.fromEntries(data.rows.map((row) => [row.name, row]));
+
+    expect(rows.Alice.missing).toEqual([]);
+    expect(rows.Alice.under).toEqual([{ date: '2026-03-05', minutes: 240, hours: 4 }]);
+    expect(rows.Bob.missing).toEqual(['2026-03-05', '2026-03-06']);
+    expect(rows.Bob.under).toEqual([{ date: '2026-03-03', minutes: 300, hours: 5 }]);
+    expect(rows.Mona.missing).toEqual(['2026-03-02', '2026-03-03', '2026-03-05', '2026-03-06']);
+  });
+
+  it('ignores the future and rejects a bad range', async () => {
+    const future = await get('compliance', { from: '2099-01-01', to: '2099-01-31' });
+    expect(future.body.data.rows).toEqual([]);
+
+    expect((await get('compliance', { from: '2026-03-08', to: '2026-03-02' })).status).toBe(400);
   });
 });
