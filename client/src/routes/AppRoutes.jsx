@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 import AppLayout from '../components/AppLayout.jsx';
 import EmployeesPage from '../pages/admin/EmployeesPage.jsx';
+import HolidaysPage from '../pages/admin/HolidaysPage.jsx';
 import ProjectsPage from '../pages/admin/ProjectsPage.jsx';
 import ChangePasswordPage from '../pages/ChangePasswordPage.jsx';
 import HomePage from '../pages/HomePage.jsx';
@@ -23,6 +24,7 @@ export default function AppRoutes() {
           <Route element={<RoleRoute roles={ADMIN_ROLES} />}>
             <Route path="admin/employees" element={<EmployeesPage />} />
             <Route path="admin/projects" element={<ProjectsPage />} />
+            <Route path="admin/holidays" element={<HolidaysPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
