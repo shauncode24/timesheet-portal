@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router';
 import AppLayout from '../components/AppLayout.jsx';
+import ApprovalsPage from '../pages/approvals/ApprovalsPage.jsx';
 import EmployeesPage from '../pages/admin/EmployeesPage.jsx';
 import HolidaysPage from '../pages/admin/HolidaysPage.jsx';
 import ProjectsPage from '../pages/admin/ProjectsPage.jsx';
@@ -11,7 +12,7 @@ import ProfilePage from '../pages/ProfilePage.jsx';
 import TimesheetPage from '../pages/timesheet/TimesheetPage.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import RoleRoute from './RoleRoute.jsx';
-import { ADMIN_ROLES } from './navigation.js';
+import { ADMIN_ROLES, REVIEWER_ROLES } from './navigation.js';
 
 export default function AppRoutes() {
   return (
@@ -23,6 +24,9 @@ export default function AppRoutes() {
           <Route path="timesheet" element={<TimesheetPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="change-password" element={<ChangePasswordPage />} />
+          <Route element={<RoleRoute roles={REVIEWER_ROLES} />}>
+            <Route path="approvals" element={<ApprovalsPage />} />
+          </Route>
           <Route element={<RoleRoute roles={ADMIN_ROLES} />}>
             <Route path="admin/employees" element={<EmployeesPage />} />
             <Route path="admin/projects" element={<ProjectsPage />} />

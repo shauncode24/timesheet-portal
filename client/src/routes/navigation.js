@@ -5,6 +5,7 @@ export const ADMIN_ROLES = ['admin'];
 export const NAV_ITEMS = [
   { to: '/', label: 'Home', roles: ALL_ROLES },
   { to: '/timesheet', label: 'My timesheet', roles: ALL_ROLES },
+  { to: '/approvals', label: 'Approvals', roles: REVIEWER_ROLES },
   { to: '/admin/employees', label: 'Employees', roles: ADMIN_ROLES },
   { to: '/admin/projects', label: 'Projects', roles: ADMIN_ROLES },
   { to: '/admin/holidays', label: 'Holidays', roles: ADMIN_ROLES },

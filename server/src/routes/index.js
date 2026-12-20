@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { approvalRoutes } from './approval.routes.js';
 import { authRoutes } from './auth.routes.js';
 import { employeeRoutes } from './employee.routes.js';
 import { healthRoutes } from './health.routes.js';
@@ -16,3 +17,4 @@ apiRoutes.use('/projects', projectRoutes);
 apiRoutes.use('/tasks', taskRoutes);
 apiRoutes.use('/holidays', holidayRoutes);
 apiRoutes.use('/timesheets', timesheetRoutes);
+apiRoutes.use('/approvals', approvalRoutes);
