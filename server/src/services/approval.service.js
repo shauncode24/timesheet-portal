@@ -84,6 +84,24 @@ export async function approveDay(actor, key) {
   return review('approve', actor, key);
 }
 
+/*
+ * FR-W5. Each day follows the single-approve rules; one that fails is reported and does not
+ * stop the others. One at a time, so a large batch does not flood the database.
+ */
+export async function bulkApprove(actor, items) {
+  const results = [];
+  for (const item of items) {
+    try {
+      await approveDay(actor, item);
+      results.push({ ...item, approved: true });
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error;
+      results.push({ ...item, approved: false, code: error.code, message: error.message });
+    }
+  }
+  return { results };
+}
+
 export async function rejectDay(actor, { comment, ...key }) {
   await assertCanReview(actor, key.employeeId);
   return review('reject', actor, key, comment);

@@ -22,3 +22,7 @@ export async function reject(req, res) {
 export async function reopen(req, res) {
   sendSuccess(res, await approvalService.reopenDay(req.user, req.validated.body));
 }
+
+export async function bulkApprove(req, res) {
+  sendSuccess(res, await approvalService.bulkApprove(req.user, req.validated.body.items));
+}

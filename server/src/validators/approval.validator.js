@@ -22,6 +22,10 @@ export const approvalDaySchema = {
 
 export const approveSchema = { body: z.object(dayKey) };
 
+export const bulkApproveSchema = {
+  body: z.object({ items: z.array(z.object(dayKey)).min(1).max(100) }),
+};
+
 export const rejectSchema = { body: z.object({ ...dayKey, comment }) };
 
 export const reopenSchema = { body: z.object({ ...dayKey, reason: comment }) };

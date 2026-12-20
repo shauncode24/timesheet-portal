@@ -26,6 +26,11 @@ approvalRoutes.post(
   asyncHandler(approvalController.approve),
 );
 approvalRoutes.post(
+  '/bulk-approve',
+  validate(schemas.bulkApproveSchema),
+  asyncHandler(approvalController.bulkApprove),
+);
+approvalRoutes.post(
   '/reject',
   validate(schemas.rejectSchema),
   asyncHandler(approvalController.reject),

@@ -8,6 +8,7 @@ import StatusBadge from '../../components/StatusBadge.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { formatDate } from '../../utils/dates.js';
 import { toHours } from '../../utils/hours.js';
+import BulkApproveBar from './BulkApproveBar.jsx';
 import ReviewDrawer from './ReviewDrawer.jsx';
 
 const DEFAULT_FILTERS = { status: 'submitted', employeeId: '', from: '', to: '' };
@@ -17,6 +18,7 @@ export default function ApprovalsPage() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(null);
+  const [checked, setChecked] = useState(() => new Set());
 
   const list = useQuery({
     queryKey: ['approvals', 'list', filters, page],
@@ -33,12 +35,53 @@ export default function ApprovalsPage() {
       employee._id !== user._id && (user.role === 'admin' || employee.managerId === user._id),
   );
 
+  const clearChecked = () => setChecked(new Set());
+
+  // A selection only ever covers rows that are on screen.
   const setFilter = (name) => (event) => {
     setFilters((current) => ({ ...current, [name]: event.target.value }));
     setPage(1);
+    clearChecked();
+  };
+  const changePage = (next) => {
+    setPage(next);
+    clearChecked();
+  };
+
+  const rows = list.data?.items ?? [];
+  const canBulkApprove = filters.status === 'submitted';
+  const selected = rows.filter((row) => checked.has(row._id));
+  const allChecked = rows.length > 0 && selected.length === rows.length;
+
+  const toggle = (id) =>
+    setChecked((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
+  const selectColumn = {
+    key: 'select',
+    label: (
+      <input
+        type="checkbox"
+        aria-label="Select all days on this page"
+        checked={allChecked}
+        onChange={() => setChecked(new Set(allChecked ? [] : rows.map((row) => row._id)))}
+      />
+    ),
+    render: (row) => (
+      <input
+        type="checkbox"
+        aria-label={`Select ${row.employee.name}, ${row.workDate}`}
+        checked={checked.has(row._id)}
+        onChange={() => toggle(row._id)}
+      />
+    ),
   };
 
   const columns = [
+    ...(canBulkApprove ? [selectColumn] : []),
     {
       key: 'employee',
       label: 'Employee',
@@ -105,12 +148,14 @@ export default function ApprovalsPage() {
         </FormField>
       </div>
 
+      {canBulkApprove && <BulkApproveBar selected={selected} onDone={clearChecked} />}
+
       <DataTable
         caption="Days for review"
         columns={columns}
-        rows={list.data?.items ?? []}
+        rows={rows}
         meta={list.data?.meta}
-        onPageChange={setPage}
+        onPageChange={changePage}
         isLoading={list.isPending}
         error={list.error}
         onRetry={list.refetch}

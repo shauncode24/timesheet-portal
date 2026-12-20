@@ -16,3 +16,8 @@ export async function reviewDay(action, body) {
   const { data } = await apiClient.post(`/approvals/${action}`, body);
   return data.data;
 }
+
+export async function bulkApprove(items) {
+  const { data } = await apiClient.post('/approvals/bulk-approve', { items });
+  return data.data;
+}

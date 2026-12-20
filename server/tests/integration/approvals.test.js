@@ -164,3 +164,47 @@ describe('reopen', () => {
     expect((await review(admin, 'reopen', reason)).body.error.code).toBe('INVALID_TRANSITION');
   });
 });
+
+describe('bulk approve', () => {
+  const bulk = (user, ids) =>
+    call(user, 'post', '/approvals/bulk-approve').send({
+      items: ids.map((employeeId) => ({ employeeId, workDate })),
+    });
+
+  it('applies the single-approve rules to each item and reports failures', async () => {
+    const second = await createUser({ managerId: manager._id });
+    await logFullDay(second);
+    const stranger = await createUser({ managerId: otherManager._id });
+    await logFullDay(stranger);
+    await logFullDay(manager);
+    const empty = await createUser({ managerId: manager._id });
+
+    const res = await bulk(manager, [
+      employee.id,
+      stranger.id,
+      manager.id,
+      second.id,
+      empty.id,
+      employee.id,
+    ]);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.results.map((item) => item.code ?? 'ok')).toEqual([
+      'ok',
+      'FORBIDDEN',
+      'FORBIDDEN',
+      'ok',
+      'NOT_FOUND',
+      'INVALID_TRANSITION',
+    ]);
+    expect(await DayTimesheet.countDocuments({ status: 'approved' })).toBe(2);
+    expect(
+      await AuditLog.countDocuments({ action: 'day.approved', actorId: manager._id }),
+    ).toBe(2);
+  });
+
+  it('is closed to employees and rejects an empty list', async () => {
+    expect((await bulk(employee, [employee.id])).status).toBe(403);
+    expect((await bulk(manager, [])).status).toBe(400);
+  });
+});
