@@ -14,5 +14,6 @@ export const NAV_ITEMS = [
   { to: '/admin/employees', label: 'Employees', roles: ADMIN_ROLES },
   { to: '/admin/projects', label: 'Projects', roles: ADMIN_ROLES },
   { to: '/admin/holidays', label: 'Holidays', roles: ADMIN_ROLES },
+  { to: '/admin/audit', label: 'Audit log', roles: ADMIN_ROLES },
   { to: '/profile', label: 'My profile', roles: ALL_ROLES },
 ];

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { approvalRoutes } from './approval.routes.js';
+import { auditRoutes } from './audit.routes.js';
 import { authRoutes } from './auth.routes.js';
 import { dashboardRoutes } from './dashboard.routes.js';
 import { employeeRoutes } from './employee.routes.js';
@@ -21,4 +22,5 @@ apiRoutes.use('/holidays', holidayRoutes);
 apiRoutes.use('/timesheets', timesheetRoutes);
 apiRoutes.use('/reports', reportRoutes);
 apiRoutes.use('/approvals', approvalRoutes);
+apiRoutes.use('/audit-logs', auditRoutes);
 apiRoutes.use('/dashboard', dashboardRoutes);

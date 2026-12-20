@@ -28,6 +28,26 @@ export function todayIn(timeZone, now = new Date()) {
   }).format(now);
 }
 
+// The instant at which this date begins in the given timezone, for filtering timestamps.
+export function startOfDay(date, timeZone) {
+  const guess = toUtc(date);
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(guess);
+  const at = Object.fromEntries(parts.map((part) => [part.type, Number(part.value)]));
+  // How far that zone's clock is ahead of UTC.
+  const offset =
+    Date.UTC(at.year, at.month - 1, at.day, at.hour, at.minute, at.second) - guess.getTime();
+  return new Date(guess.getTime() - offset);
+}
+
 export function addDays(date, days) {
   return fromUtc(new Date(toUtc(date).getTime() + days * DAY_MS));
 }

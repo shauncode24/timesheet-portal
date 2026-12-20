@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import AppLayout from '../components/AppLayout.jsx';
 import ApprovalsPage from '../pages/approvals/ApprovalsPage.jsx';
+import AuditPage from '../pages/admin/AuditPage.jsx';
 import EmployeesPage from '../pages/admin/EmployeesPage.jsx';
 import HolidaysPage from '../pages/admin/HolidaysPage.jsx';
 import ProjectsPage from '../pages/admin/ProjectsPage.jsx';
@@ -42,6 +43,7 @@ export default function AppRoutes() {
             <Route path="admin/employees" element={<EmployeesPage />} />
             <Route path="admin/projects" element={<ProjectsPage />} />
             <Route path="admin/holidays" element={<HolidaysPage />} />
+            <Route path="admin/audit" element={<AuditPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

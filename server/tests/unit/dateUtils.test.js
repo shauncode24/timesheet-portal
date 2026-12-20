@@ -8,6 +8,7 @@ import {
   isValidDate,
   isValidMonth,
   todayIn,
+  startOfDay,
 } from '../../src/utils/dateUtils.js';
 
 describe('isValidDate', () => {
@@ -84,5 +85,15 @@ describe('entry date limits (BR-06, BR-07)', () => {
   it('allows exactly the backdate limit and no older', () => {
     expect(isTooOld('2026-12-06', today, 14)).toBe(false);
     expect(isTooOld('2026-12-05', today, 14)).toBe(true);
+  });
+});
+
+describe('startOfDay', () => {
+  it.each([
+    ['Asia/Kolkata', '2026-03-01T18:30:00.000Z'],
+    ['UTC', '2026-03-02T00:00:00.000Z'],
+    ['America/New_York', '2026-03-02T05:00:00.000Z'],
+  ])('finds midnight in %s', (timeZone, expected) => {
+    expect(startOfDay('2026-03-02', timeZone).toISOString()).toBe(expected);
   });
 });

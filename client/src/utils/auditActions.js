@@ -1,0 +1,31 @@
+export const AUDIT_ACTION_LABELS = {
+  login_failed: 'Failed login',
+  'employee.created': 'Employee created',
+  'employee.updated': 'Employee updated',
+  'employee.status_changed': 'Employee activated or deactivated',
+  'employee.password_reset': 'Password reset',
+  'project.created': 'Project created',
+  'project.updated': 'Project updated',
+  'project.members_changed': 'Project members changed',
+  'task.created': 'Task created',
+  'task.updated': 'Task updated',
+  'holiday.created': 'Holiday added',
+  'holiday.deleted': 'Holiday deleted',
+  'entry.created': 'Entry added',
+  'entry.updated': 'Entry updated',
+  'entry.deleted': 'Entry deleted',
+  'day.submitted': 'Day submitted',
+  'day.recalled': 'Day recalled',
+  'day.approved': 'Day approved',
+  'day.rejected': 'Day rejected',
+  'day.reopened': 'Day reopened',
+};
+
+export const ENTITY_TYPE_LABELS = {
+  User: 'Employee',
+  Project: 'Project',
+  Task: 'Task',
+  Holiday: 'Holiday',
+  TimesheetEntry: 'Entry',
+  DayTimesheet: 'Day',
+};
