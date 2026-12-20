@@ -5,7 +5,7 @@ export default function NotFoundPage() {
     <section>
       <h1 className="mb-2 text-lg font-semibold">Page not found</h1>
       <Link to="/" className="text-accent underline">
-        Go to the home page
+        Go to the dashboard
       </Link>
     </section>
   );

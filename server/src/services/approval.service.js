@@ -17,7 +17,7 @@ async function assertCanReview(actor, employeeId) {
 }
 
 // Your own days are never listed, since you cannot review them.
-async function employeeFilter(actor, employeeId) {
+export async function employeeFilter(actor, employeeId) {
   if (employeeId) {
     await assertCanReview(actor, employeeId);
     return employeeId;

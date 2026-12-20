@@ -32,7 +32,7 @@ export default function AppLayout() {
           <ul className="flex flex-wrap gap-1 md:flex-col">
             {items.map((item) => (
               <li key={item.to}>
-                <NavLink to={item.to} end={item.to === '/'} className={linkClass}>
+                <NavLink to={item.to} className={linkClass}>
                   {item.label}
                 </NavLink>
               </li>

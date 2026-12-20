@@ -3,7 +3,7 @@ export const REVIEWER_ROLES = ['manager', 'admin'];
 export const ADMIN_ROLES = ['admin'];
 
 export const NAV_ITEMS = [
-  { to: '/', label: 'Home', roles: ALL_ROLES },
+  { to: '/dashboard', label: 'Dashboard', roles: ALL_ROLES },
   { to: '/timesheet', label: 'My timesheet', roles: ALL_ROLES },
   { to: '/reports/me', label: 'My summary', roles: ALL_ROLES },
   { to: '/approvals', label: 'Approvals', roles: REVIEWER_ROLES },

@@ -1,11 +1,11 @@
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import AppLayout from '../components/AppLayout.jsx';
 import ApprovalsPage from '../pages/approvals/ApprovalsPage.jsx';
 import EmployeesPage from '../pages/admin/EmployeesPage.jsx';
 import HolidaysPage from '../pages/admin/HolidaysPage.jsx';
 import ProjectsPage from '../pages/admin/ProjectsPage.jsx';
 import ChangePasswordPage from '../pages/ChangePasswordPage.jsx';
-import HomePage from '../pages/HomePage.jsx';
+import DashboardPage from '../pages/DashboardPage.jsx';
 import LoginPage from '../pages/LoginPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
@@ -25,7 +25,8 @@ export default function AppRoutes() {
       <Route path="login" element={<LoginPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route index element={<HomePage />} />
+          <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="dashboard" element={<DashboardPage />} />
           <Route path="timesheet" element={<TimesheetPage />} />
           <Route path="reports/me" element={<MySummaryPage />} />
           <Route path="profile" element={<ProfilePage />} />

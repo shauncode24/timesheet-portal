@@ -32,6 +32,9 @@ export function addDays(date, days) {
   return fromUtc(new Date(toUtc(date).getTime() + days * DAY_MS));
 }
 
+// The Monday of the week containing this date.
+export const weekStart = (date) => addDays(date, -((toUtc(date).getUTCDay() + 6) % 7));
+
 export function getDateRange(from, to) {
   const dates = [];
   for (let date = from; date <= to; date = addDays(date, 1)) dates.push(date);
