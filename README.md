@@ -4,15 +4,17 @@
 
 TimeSheet Portal is a MERN application where employees log daily time against projects and tasks, managers approve days and read monthly reports, and the daily-hours rules are enforced by the system.
 
-> Work in progress. Accounts, master data, timesheets, approvals and reports are built; the dashboard, audit viewer and deployment are still to come.
+> Work in progress. All application features are built; hardening, deployment and the remaining documentation are still to come.
 
 ## Features and functionality
 
 - **Accounts:** login, forced first password change, roles (employee, manager, admin), login rate limit
 - **Master data (admin):** employees, projects with members and tasks, holidays
-- **Timesheets:** day view with week strip, 8 to 10 hour band, submit and recall
-- **Approvals:** review queue, approve, reject with a comment, admin reopen
+- **Dashboard:** role-specific counts for today, this week, missing and rejected days, and pending approvals
+- **Timesheets:** day view with week strip, 8 to 10 hour band, copy previous working day, submit and recall
+- **Approvals:** review queue, approve (one or in bulk), reject with a comment, admin reopen
 - **Reports:** personal summary, monthly employee-by-day grid, employee and project totals, compliance, CSV export
+- **Audit log (admin):** filterable record of every change
 
 ## Technologies used
 
