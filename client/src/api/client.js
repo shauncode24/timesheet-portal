@@ -15,8 +15,11 @@ apiClient.interceptors.request.use((config) => {
 // Turns the API error envelope (or a network failure) into one predictable error shape.
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
-    const apiError = error.response?.data?.error;
+  async (error) => {
+    let body = error.response?.data;
+    // A failed file download still carries the JSON error envelope, inside a Blob.
+    if (body instanceof Blob) body = await body.text().then(JSON.parse).catch(() => null);
+    const apiError = body?.error;
     const normalised = new Error(apiError?.message ?? 'Cannot reach the server');
     normalised.status = error.response?.status;
     normalised.code = apiError?.code ?? 'NETWORK_ERROR';
