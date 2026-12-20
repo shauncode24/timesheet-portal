@@ -1,11 +1,11 @@
 import { connectDb, disconnectDb } from '../config/db.js';
 import { env } from '../config/env.js';
-import { seedFirstAdmin, FIRST_ADMIN } from './firstAdmin.js';
+import { seedDemoData } from './demoData.js';
 
 try {
   await connectDb(env.MONGODB_URI);
-  const created = await seedFirstAdmin();
-  console.log(created ? `Created admin ${FIRST_ADMIN.email}` : 'An admin already exists');
+  const { people, projects, newDays } = await seedDemoData();
+  console.log(`Seeded ${people} people and ${projects} projects; added ${newDays} timesheet days`);
 } catch (error) {
   console.error(`Seeding failed: ${error.message}`);
   process.exitCode = 1;
