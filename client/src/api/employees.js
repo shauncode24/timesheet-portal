@@ -25,3 +25,16 @@ export async function resetEmployeePassword(id) {
   const { data } = await apiClient.post(`/employees/${id}/reset-password`);
   return data.data;
 }
+
+export async function fetchAllEmployees(filters) {
+  const all = [];
+  let page = 1;
+  let total;
+  do {
+    const list = await fetchEmployees({ ...filters, page, limit: 100 });
+    all.push(...list.items);
+    total = list.meta.total;
+    page += 1;
+  } while (all.length < total);
+  return all;
+}
