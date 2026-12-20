@@ -7,6 +7,9 @@ import { apiRoutes } from './routes/index.js';
 
 export const app = express();
 
+// Behind the host's proxy the client address, used by the login limiter, is in X-Forwarded-For.
+if (env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
 app.use(cors({ origin: env.CLIENT_ORIGIN }));
 app.use(express.json({ limit: '100kb' }));
 if (env.NODE_ENV !== 'test') {
