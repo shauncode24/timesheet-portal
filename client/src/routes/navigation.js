@@ -1,0 +1,8 @@
+export const ALL_ROLES = ['employee', 'manager', 'admin'];
+export const REVIEWER_ROLES = ['manager', 'admin'];
+export const ADMIN_ROLES = ['admin'];
+
+export const NAV_ITEMS = [
+  { to: '/', label: 'Home', roles: ALL_ROLES },
+  { to: '/profile', label: 'My profile', roles: ALL_ROLES },
+];

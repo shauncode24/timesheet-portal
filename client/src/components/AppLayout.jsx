@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router';
-
-const NAV_ITEMS = [{ to: '/', label: 'Home' }];
+import { useAuth } from '../hooks/useAuth.js';
+import { NAV_ITEMS } from '../routes/navigation.js';
 
 const linkClass = ({ isActive }) =>
   `block rounded-md px-3 py-2 text-sm ${
@@ -8,17 +8,31 @@ const linkClass = ({ isActive }) =>
   }`;
 
 export default function AppLayout() {
+  const { user, logout } = useAuth();
+  // While a password change is forced, every other link would only redirect back.
+  const items = user.mustChangePassword
+    ? []
+    : NAV_ITEMS.filter((item) => item.roles.includes(user.role));
+
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-line bg-surface px-4 py-3">
+      <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3">
         <p className="font-semibold">TimeSheet Portal</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <p className="truncate text-sm text-ink-muted">
+            {user.name} ({user.role})
+          </p>
+          <button type="button" className="btn shrink-0" onClick={logout}>
+            Log out
+          </button>
+        </div>
       </header>
       <div className="flex flex-1 flex-col md:flex-row">
         <nav aria-label="Main" className="border-b border-line bg-surface p-2 md:w-52 md:border-r md:border-b-0">
           <ul className="flex flex-wrap gap-1 md:flex-col">
-            {NAV_ITEMS.map((item) => (
+            {items.map((item) => (
               <li key={item.to}>
-                <NavLink to={item.to} end className={linkClass}>
+                <NavLink to={item.to} end={item.to === '/'} className={linkClass}>
                   {item.label}
                 </NavLink>
               </li>

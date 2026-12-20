@@ -28,3 +28,25 @@
     outline-offset: 2px;
   }
 }
+
+@layer components {
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply border-accent bg-accent text-accent-contrast;
+  }
+
+  .btn-danger {
+    @apply border-danger text-danger;
+  }
+
+  .input {
+    @apply w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink aria-invalid:border-danger disabled:opacity-60;
+  }
+
+  .card {
+    @apply rounded-lg border border-line bg-surface p-4;
+  }
+}

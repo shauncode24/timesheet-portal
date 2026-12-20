@@ -10,7 +10,13 @@ export default function QueryProvider({ children }) {
     return new QueryClient({
       queryCache: new QueryCache({ onError }),
       mutationCache: new MutationCache({ onError }),
-      defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+      defaultOptions: {
+        queries: {
+          // A 4xx answer will not change on a second try.
+          retry: (count, error) => count < 1 && !(error.status >= 400 && error.status < 500),
+          refetchOnWindowFocus: false,
+        },
+      },
     });
   });
 
