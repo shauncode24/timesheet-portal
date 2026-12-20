@@ -4,5 +4,6 @@ export const ADMIN_ROLES = ['admin'];
 
 export const NAV_ITEMS = [
   { to: '/', label: 'Home', roles: ALL_ROLES },
+  { to: '/admin/employees', label: 'Employees', roles: ADMIN_ROLES },
   { to: '/profile', label: 'My profile', roles: ALL_ROLES },
 ];

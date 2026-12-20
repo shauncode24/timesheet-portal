@@ -1,11 +1,14 @@
 import { Route, Routes } from 'react-router';
 import AppLayout from '../components/AppLayout.jsx';
+import EmployeesPage from '../pages/admin/EmployeesPage.jsx';
 import ChangePasswordPage from '../pages/ChangePasswordPage.jsx';
 import HomePage from '../pages/HomePage.jsx';
 import LoginPage from '../pages/LoginPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
+import RoleRoute from './RoleRoute.jsx';
+import { ADMIN_ROLES } from './navigation.js';
 
 export default function AppRoutes() {
   return (
@@ -16,6 +19,9 @@ export default function AppRoutes() {
           <Route index element={<HomePage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="change-password" element={<ChangePasswordPage />} />
+          <Route element={<RoleRoute roles={ADMIN_ROLES} />}>
+            <Route path="admin/employees" element={<EmployeesPage />} />
+          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
