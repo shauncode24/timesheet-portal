@@ -2,14 +2,17 @@ import { DayTimesheet } from '../models/DayTimesheet.js';
 import { TimesheetEntry } from '../models/TimesheetEntry.js';
 import { ApiError } from '../utils/ApiError.js';
 import { addDays, getDateRange } from '../utils/dateUtils.js';
+import { MAX_DAY_MINUTES, MIN_DAY_MINUTES } from '../utils/minutes.js';
 import { DAY_STATUS } from '../utils/stateMachine.js';
 import { recordAudit } from './audit.service.js';
 import {
   adjustDayTotal,
   assertDayEditable,
+  dayLockedError,
   ensureDay,
   releaseMinutes,
 } from './dayCounter.service.js';
+import { invalidTransition, transitionDay } from './dayStatus.service.js';
 import { assertCanLog, assertInProjectWindow, getDateError } from './entryRules.js';
 import { getDayTypeLookup } from './holiday.service.js';
 
@@ -197,4 +200,45 @@ export async function deleteEntry(user, id) {
 
   await audit('entry.deleted', entry, { before: snapshot(entry) });
   return entry.toJSON();
+}
+
+// BR-04, spec 7.4: the status and the total are checked by the same update that submits.
+export async function submitDay(user, workDate) {
+  const employeeId = user._id;
+  const dayType = (await getDayTypeLookup([workDate]))(workDate);
+  const minimum = dayType === 'working' ? MIN_DAY_MINUTES : 1;
+
+  const day = await transitionDay('submit', {
+    actorId: employeeId,
+    employeeId,
+    workDate,
+    filter: { totalMinutes: { $gte: minimum, $lte: MAX_DAY_MINUTES } },
+    // A resubmitted day starts a fresh review.
+    set: { submittedAt: new Date(), reviewedBy: null, reviewedAt: null, reviewComment: null },
+  });
+  if (day) return day.toJSON();
+
+  const current = await DayTimesheet.findOne({ employeeId, workDate });
+  if (current?.status === DAY_STATUS.APPROVED) throw dayLockedError();
+  if (current?.status === DAY_STATUS.SUBMITTED) {
+    throw invalidTransition('This day is already submitted');
+  }
+  throw new ApiError(
+    422,
+    'MIN_HOURS_NOT_MET',
+    dayType === 'working'
+      ? 'At least 8 hours are needed to submit a working day'
+      : 'Add at least one entry before submitting',
+  );
+}
+
+export async function recallDay(user, workDate) {
+  const day = await transitionDay('recall', {
+    actorId: user._id,
+    employeeId: user._id,
+    workDate,
+    set: { submittedAt: null },
+  });
+  if (!day) throw invalidTransition('Only a submitted day that is not yet reviewed can be recalled');
+  return day.toJSON();
 }

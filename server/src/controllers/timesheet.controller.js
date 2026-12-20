@@ -22,3 +22,11 @@ export async function updateEntry(req, res) {
 export async function deleteEntry(req, res) {
   sendSuccess(res, await timesheetService.deleteEntry(req.user, req.validated.params.id));
 }
+
+export async function submit(req, res) {
+  sendSuccess(res, await timesheetService.submitDay(req.user, req.validated.params.date));
+}
+
+export async function recall(req, res) {
+  sendSuccess(res, await timesheetService.recallDay(req.user, req.validated.params.date));
+}

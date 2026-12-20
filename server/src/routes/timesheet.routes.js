@@ -31,3 +31,13 @@ timesheetRoutes.delete(
   validate(schemas.entryIdSchema),
   asyncHandler(timesheetController.deleteEntry),
 );
+timesheetRoutes.post(
+  '/days/:date/submit',
+  validate(schemas.dayParamsSchema),
+  asyncHandler(timesheetController.submit),
+);
+timesheetRoutes.post(
+  '/days/:date/recall',
+  validate(schemas.dayParamsSchema),
+  asyncHandler(timesheetController.recall),
+);

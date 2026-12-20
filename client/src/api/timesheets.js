@@ -24,3 +24,13 @@ export async function deleteEntry(id) {
   const { data } = await apiClient.delete(`/timesheets/entries/${id}`);
   return data.data;
 }
+
+export async function submitDay(date) {
+  const { data } = await apiClient.post(`/timesheets/days/${date}/submit`);
+  return data.data;
+}
+
+export async function recallDay(date) {
+  const { data } = await apiClient.post(`/timesheets/days/${date}/recall`);
+  return data.data;
+}

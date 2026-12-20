@@ -1,24 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
 import { updateEntry } from '../../api/timesheets.js';
 import FormField from '../../components/FormField.jsx';
 import HoursInput from '../../components/HoursInput.jsx';
 import { HOURS_MESSAGE, parseHours, toHours } from '../../utils/hours.js';
 
-// `hours` is the unsaved value, held by the parent so the day total updates while typing.
-export default function EntryRow({ entry, editable, hours, onHoursChange, isOverCap, onDelete }) {
+// `draft` holds unsaved edits. The parent keeps them, to total the hours and block submit.
+export default function EntryRow({ entry, editable, draft, onDraftChange, isOverCap, onDelete }) {
   const queryClient = useQueryClient();
-  const [note, setNote] = useState(entry.note ?? '');
-
-  const shownHours = hours ?? String(toHours(entry.minutes));
+  const shownHours = draft?.hours ?? String(toHours(entry.minutes));
+  const note = draft?.note ?? entry.note ?? '';
   const minutes = parseHours(shownHours);
-  const isDirty = hours !== undefined || note !== (entry.note ?? '');
+  const isDirty = draft !== undefined;
 
   const save = useMutation({
     mutationFn: () => updateEntry(entry._id, { minutes, note }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['timesheet'] });
-      onHoursChange(undefined);
+      onDraftChange(undefined);
     },
   });
 
@@ -45,14 +43,17 @@ export default function EntryRow({ entry, editable, hours, onHoursChange, isOver
           className="grid items-start gap-2 sm:grid-cols-[7rem_1fr_auto]"
         >
           <FormField label="Hours" error={minutes === null ? HOURS_MESSAGE : undefined}>
-            <HoursInput value={shownHours} onChange={(event) => onHoursChange(event.target.value)} />
+            <HoursInput
+              value={shownHours}
+              onChange={(event) => onDraftChange({ hours: event.target.value })}
+            />
           </FormField>
           <FormField label="Note" error={save.error?.message}>
             <input
               className="input"
               maxLength={500}
               value={note}
-              onChange={(event) => setNote(event.target.value)}
+              onChange={(event) => onDraftChange({ note: event.target.value })}
             />
           </FormField>
           <div className="flex gap-2 sm:mt-6">

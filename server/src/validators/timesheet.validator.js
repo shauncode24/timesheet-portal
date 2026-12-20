@@ -27,4 +27,6 @@ export const updateEntrySchema = {
   body: z.object({ minutes, note }).partial(),
 };
 
+export const dayParamsSchema = { params: z.object({ date: calendarDate }) };
+
 export const entryIdSchema = { params: idParams };

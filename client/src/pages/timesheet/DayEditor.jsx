@@ -8,20 +8,22 @@ import StatusBadge from '../../components/StatusBadge.jsx';
 import { formatDate } from '../../utils/dates.js';
 import { MAX_DAY_MINUTES, MIN_DAY_MINUTES, parseHours, toHours } from '../../utils/hours.js';
 import AddEntryForm from './AddEntryForm.jsx';
+import DayActions from './DayActions.jsx';
 import EntryRow from './EntryRow.jsx';
+import ReviewNotice from './ReviewNotice.jsx';
 
 const EDITABLE = ['draft', 'rejected'];
 
 export default function DayEditor({ day }) {
   const queryClient = useQueryClient();
-  const [drafts, setDrafts] = useState({}); // unsaved hours by entry id
+  const [drafts, setDrafts] = useState({}); // unsaved { hours, note } by entry id
   const [newHours, setNewHours] = useState('');
   const [deleting, setDeleting] = useState(null);
 
   const editable = EDITABLE.includes(day.status);
   const liveTotal =
     day.entries.reduce(
-      (sum, entry) => sum + (parseHours(drafts[entry._id]) ?? entry.minutes),
+      (sum, entry) => sum + (parseHours(drafts[entry._id]?.hours) ?? entry.minutes),
       0,
     ) + (parseHours(newHours) ?? 0);
   const isOverCap = liveTotal > MAX_DAY_MINUTES;
@@ -29,20 +31,25 @@ export default function DayEditor({ day }) {
 
   const remove = useMutation({
     mutationFn: (entry) => deleteEntry(entry._id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['timesheet'] }),
+    onSuccess: (result, entry) => {
+      setDraft(entry._id)(undefined);
+      return queryClient.invalidateQueries({ queryKey: ['timesheet'] });
+    },
     onSettled: () => setDeleting(null),
   });
 
-  const setDraft = (id) => (value) =>
+  // Merges a change into the entry's draft; undefined discards it.
+  const setDraft = (id) => (change) =>
     setDrafts((current) => {
       const next = { ...current };
-      if (value === undefined) delete next[id];
-      else next[id] = value;
+      if (change === undefined) delete next[id];
+      else next[id] = { ...next[id], ...change };
       return next;
     });
 
   return (
     <div className="space-y-4">
+      <ReviewNotice day={day} />
       <div className="card space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">
@@ -74,8 +81,8 @@ export default function DayEditor({ day }) {
               key={entry._id}
               entry={entry}
               editable={editable}
-              hours={drafts[entry._id]}
-              onHoursChange={setDraft(entry._id)}
+              draft={drafts[entry._id]}
+              onDraftChange={setDraft(entry._id)}
               isOverCap={isOverCap}
               onDelete={() => setDeleting(entry)}
             />
@@ -94,6 +101,8 @@ export default function DayEditor({ day }) {
             isOverCap={isOverCap}
           />
         ))}
+
+      <DayActions day={day} hasUnsaved={newHours !== '' || Object.keys(drafts).length > 0} />
 
       {deleting && (
         <ConfirmDialog
