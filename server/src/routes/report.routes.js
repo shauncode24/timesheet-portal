@@ -26,3 +26,15 @@ reportRoutes.get(
   validate(schemas.monthlySchema),
   asyncHandler(reportController.monthly),
 );
+reportRoutes.get(
+  '/employees',
+  reviewers,
+  validate(schemas.totalsSchema),
+  asyncHandler(reportController.employeeTotals),
+);
+reportRoutes.get(
+  '/projects',
+  reviewers,
+  validate(schemas.totalsSchema),
+  asyncHandler(reportController.projectTotals),
+);

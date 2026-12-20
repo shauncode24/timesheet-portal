@@ -9,8 +9,10 @@ import HomePage from '../pages/HomePage.jsx';
 import LoginPage from '../pages/LoginPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
+import EmployeeTotalsPage from '../pages/reports/EmployeeTotalsPage.jsx';
 import MonthlyPage from '../pages/reports/MonthlyPage.jsx';
 import MySummaryPage from '../pages/reports/MySummaryPage.jsx';
+import ProjectTotalsPage from '../pages/reports/ProjectTotalsPage.jsx';
 import TimesheetPage from '../pages/timesheet/TimesheetPage.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import RoleRoute from './RoleRoute.jsx';
@@ -30,6 +32,8 @@ export default function AppRoutes() {
           <Route element={<RoleRoute roles={REVIEWER_ROLES} />}>
             <Route path="approvals" element={<ApprovalsPage />} />
             <Route path="reports/monthly" element={<MonthlyPage />} />
+            <Route path="reports/employees" element={<EmployeeTotalsPage />} />
+            <Route path="reports/projects" element={<ProjectTotalsPage />} />
           </Route>
           <Route element={<RoleRoute roles={ADMIN_ROLES} />}>
             <Route path="admin/employees" element={<EmployeesPage />} />

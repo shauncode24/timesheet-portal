@@ -8,6 +8,8 @@ export const NAV_ITEMS = [
   { to: '/reports/me', label: 'My summary', roles: ALL_ROLES },
   { to: '/approvals', label: 'Approvals', roles: REVIEWER_ROLES },
   { to: '/reports/monthly', label: 'Monthly grid', roles: REVIEWER_ROLES },
+  { to: '/reports/employees', label: 'Employee totals', roles: REVIEWER_ROLES },
+  { to: '/reports/projects', label: 'Project totals', roles: REVIEWER_ROLES },
   { to: '/admin/employees', label: 'Employees', roles: ADMIN_ROLES },
   { to: '/admin/projects', label: 'Projects', roles: ADMIN_ROLES },
   { to: '/admin/holidays', label: 'Holidays', roles: ADMIN_ROLES },

@@ -17,7 +17,11 @@ const get = (path, query = {}, as = fixture.manager) =>
   request(app).get(`/api/reports/${path}`).query(query).set(bearer(as));
 
 describe('access', () => {
-  it.each(['monthly?month=2026-03'])('closes %s to employees', async (path) => {
+  it.each([
+    'monthly?month=2026-03',
+    'employees?from=2026-03-01&to=2026-03-31',
+    'projects?from=2026-03-01&to=2026-03-31',
+  ])('closes %s to employees', async (path) => {
     const res = await request(app).get(`/api/reports/${path}`).set(bearer(fixture.alice));
 
     expect(res.status).toBe(403);
@@ -101,5 +105,73 @@ describe('monthly grid (R2)', () => {
 
   it('rejects a bad month', async () => {
     expect((await get('monthly', { month: '2026-13' })).status).toBe(400);
+  });
+});
+
+const march = { from: '2026-03-01', to: '2026-03-31' };
+
+describe('employee totals (R3)', () => {
+  it('matches the hand-worked totals, days and averages', async () => {
+    const { data } = (await get('employees', march)).body;
+
+    expect(data.rows).toMatchObject([
+      {
+        name: 'Alice',
+        minutes: 1095,
+        daysLogged: 3,
+        averageMinutes: 365,
+        byProject: [
+          { code: 'ONE', minutes: 915 },
+          { code: 'TWO', minutes: 180 },
+        ],
+      },
+      { name: 'Bob', minutes: 960, daysLogged: 3, averageMinutes: 320 },
+    ]);
+    expect(data.totals.minutes).toBe(2055);
+  });
+
+  it('respects the status filter and exports the same numbers', async () => {
+    const all = await get('employees', { ...march, status: 'draft,submitted,approved,rejected' });
+    expect(all.body.data.rows[0].minutes).toBe(1815);
+
+    const csv = await get('employees', { ...march, format: 'csv' });
+    expect(parseCsv(csv.text).slice(1).map((line) => line.slice(1))).toEqual([
+      ['Alice', '18.25', '3', '6.08'],
+      ['Bob', '16', '3', '5.33'],
+    ]);
+  });
+});
+
+describe('project totals (R4)', () => {
+  it('matches the hand-worked totals by employee and task', async () => {
+    const { data } = (await get('projects', march)).body;
+
+    expect(data.rows).toMatchObject([
+      {
+        code: 'ONE',
+        minutes: 1515,
+        contributors: 2,
+        byEmployee: [
+          { name: 'Alice', minutes: 915 },
+          { name: 'Bob', minutes: 600 },
+        ],
+        byTask: [
+          { name: 'Development', minutes: 1020 },
+          { name: 'Task 1', minutes: 495 },
+        ],
+      },
+      { code: 'TWO', minutes: 540, contributors: 2 },
+    ]);
+  });
+
+  it('respects the status filter and exports the same numbers', async () => {
+    const draft = await get('projects', { ...march, status: 'draft' });
+    expect(draft.body.data.rows).toMatchObject([{ code: 'ONE', minutes: 240, contributors: 1 }]);
+
+    const csv = await get('projects', { ...march, format: 'csv' });
+    expect(parseCsv(csv.text).slice(1)).toEqual([
+      ['ONE', 'First, "quoted"', '25.25', '2'],
+      ['TWO', 'Second', '9', '2'],
+    ]);
   });
 });

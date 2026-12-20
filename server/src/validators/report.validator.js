@@ -26,3 +26,7 @@ export const monthlySchema = {
     format,
   }),
 };
+
+export const totalsSchema = {
+  query: z.object({ ...range, status: status.optional(), format }),
+};
