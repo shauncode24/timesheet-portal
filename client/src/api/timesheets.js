@@ -34,3 +34,8 @@ export async function recallDay(date) {
   const { data } = await apiClient.post(`/timesheets/days/${date}/recall`);
   return data.data;
 }
+
+export async function copyPreviousDay(date) {
+  const { data } = await apiClient.post(`/timesheets/days/${date}/copy-previous`);
+  return data.data;
+}

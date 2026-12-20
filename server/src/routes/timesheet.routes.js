@@ -41,3 +41,8 @@ timesheetRoutes.post(
   validate(schemas.dayParamsSchema),
   asyncHandler(timesheetController.recall),
 );
+timesheetRoutes.post(
+  '/days/:date/copy-previous',
+  validate(schemas.dayParamsSchema),
+  asyncHandler(timesheetController.copyPrevious),
+);

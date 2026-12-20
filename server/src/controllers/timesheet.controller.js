@@ -1,3 +1,4 @@
+import { copyPreviousDay } from '../services/copyDay.service.js';
 import * as timesheetService from '../services/timesheet.service.js';
 import { sendSuccess } from '../utils/response.js';
 
@@ -29,4 +30,8 @@ export async function submit(req, res) {
 
 export async function recall(req, res) {
   sendSuccess(res, await timesheetService.recallDay(req.user, req.validated.params.date));
+}
+
+export async function copyPrevious(req, res) {
+  sendSuccess(res, await copyPreviousDay(req.user, req.validated.params.date));
 }

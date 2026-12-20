@@ -8,6 +8,7 @@ import StatusBadge from '../../components/StatusBadge.jsx';
 import { formatDate } from '../../utils/dates.js';
 import { MAX_DAY_MINUTES, MIN_DAY_MINUTES, parseHours, toHours } from '../../utils/hours.js';
 import AddEntryForm from './AddEntryForm.jsx';
+import CopyPreviousDay from './CopyPreviousDay.jsx';
 import DayActions from './DayActions.jsx';
 import EntryRow from './EntryRow.jsx';
 import ReviewNotice from './ReviewNotice.jsx';
@@ -94,12 +95,15 @@ export default function DayEditor({ day }) {
         (day.dateError ? (
           <p className="text-sm text-ink-muted">{day.dateError.message}</p>
         ) : (
-          <AddEntryForm
-            date={day.workDate}
-            hours={newHours}
-            onHoursChange={setNewHours}
-            isOverCap={isOverCap}
-          />
+          <>
+            <CopyPreviousDay date={day.workDate} />
+            <AddEntryForm
+              date={day.workDate}
+              hours={newHours}
+              onHoursChange={setNewHours}
+              isOverCap={isOverCap}
+            />
+          </>
         ))}
 
       <DayActions day={day} hasUnsaved={newHours !== '' || Object.keys(drafts).length > 0} />
