@@ -5,6 +5,7 @@ import { healthRoutes } from './health.routes.js';
 import { holidayRoutes } from './holiday.routes.js';
 import { projectRoutes } from './project.routes.js';
 import { taskRoutes } from './task.routes.js';
+import { timesheetRoutes } from './timesheet.routes.js';
 
 export const apiRoutes = Router();
 
@@ -14,3 +15,4 @@ apiRoutes.use('/employees', employeeRoutes);
 apiRoutes.use('/projects', projectRoutes);
 apiRoutes.use('/tasks', taskRoutes);
 apiRoutes.use('/holidays', holidayRoutes);
+apiRoutes.use('/timesheets', timesheetRoutes);
