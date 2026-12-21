@@ -3,6 +3,7 @@ import { approvalRoutes } from './approval.routes.js';
 import { auditRoutes } from './audit.routes.js';
 import { authRoutes } from './auth.routes.js';
 import { dashboardRoutes } from './dashboard.routes.js';
+import { docsRoutes } from './docs.routes.js';
 import { employeeRoutes } from './employee.routes.js';
 import { healthRoutes } from './health.routes.js';
 import { holidayRoutes } from './holiday.routes.js';
@@ -13,6 +14,7 @@ import { timesheetRoutes } from './timesheet.routes.js';
 
 export const apiRoutes = Router();
 
+apiRoutes.use('/docs', docsRoutes);
 apiRoutes.use('/health', healthRoutes);
 apiRoutes.use('/auth', authRoutes);
 apiRoutes.use('/employees', employeeRoutes);

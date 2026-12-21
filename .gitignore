@@ -1,5 +1,6 @@
-docs/
 node_modules/
 .env
 coverage/
 dist/
+PENDING.md
+docs/commits/

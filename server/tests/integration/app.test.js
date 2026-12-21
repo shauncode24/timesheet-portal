@@ -19,6 +19,25 @@ describe('GET /api/health', () => {
   });
 });
 
+describe('GET /api/docs', () => {
+  it('serves Swagger UI and the OpenAPI specification', async () => {
+    const page = await request(app).get('/api/docs');
+    expect(page.status).toBe(200);
+    expect(page.text).toContain('swagger-ui');
+
+    const spec = await request(app).get('/api/docs/openapi.json');
+    expect(spec.status).toBe(200);
+    expect(spec.body.openapi).toBe('3.0.3');
+    expect(spec.body.paths['/health'].get).toBeDefined();
+    expect(spec.body.paths['/timesheets/entries'].post).toBeDefined();
+    expect(spec.body.components.securitySchemes.bearerAuth).toEqual({
+      type: 'http',
+      scheme: 'bearer',
+      bearerFormat: 'JWT',
+    });
+  });
+});
+
 describe('error envelope', () => {
   const testApp = express();
   testApp.use(express.json());
