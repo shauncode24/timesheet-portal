@@ -33,7 +33,7 @@ beforeEach(async () => {
   await Holiday.deleteMany({});
   user = await createUser();
   ({ project } = await createProject([user]));
-  tasks = await createTasks(project, 3);
+  tasks = await createTasks(project, 4);
 });
 
 const call = (path, body) => request(app).post(`/api/timesheets${path}`).set(bearer(user)).send(body);
@@ -85,14 +85,16 @@ describe('copy previous working day (FR-S8)', () => {
     expect(await entrySum(user, target)).toBe(600);
   });
 
-  it('never goes over 10 hours', async () => {
-    await add(source, tasks[0], 300);
-    await add(target, tasks[1], 360);
+  it('never goes over 24 hours', async () => {
+    await add(source, tasks[0], 600);
+    await add(source, tasks[1], 600);
+    await add(target, tasks[2], 300);
 
     const res = await copy();
 
+    expect(res.body.data.copied).toBe(1);
     expect(res.body.data.skipped[0].code).toBe('DAILY_CAP_EXCEEDED');
-    expect(await entrySum(user, target)).toBe(360);
+    expect(await entrySum(user, target)).toBe(900);
   });
 
   it('refuses a locked day, a bad date and an empty source', async () => {

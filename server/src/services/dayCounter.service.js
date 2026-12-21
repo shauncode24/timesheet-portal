@@ -42,7 +42,7 @@ export async function adjustDayTotal(employeeId, workDate, delta) {
 
   const day = await DayTimesheet.findOne({ employeeId, workDate });
   if (!day || !EDITABLE_STATUSES.includes(day.status)) throw dayLockedError();
-  throw new ApiError(409, 'DAILY_CAP_EXCEEDED', 'A day cannot have more than 10 hours');
+  throw new ApiError(409, 'DAILY_CAP_EXCEEDED', 'A day cannot have more than 24 hours');
 }
 
 // Undoes a reservation whose entry was not saved. Unconditional: the minutes must come back.

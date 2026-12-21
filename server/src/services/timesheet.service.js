@@ -2,7 +2,7 @@ import { DayTimesheet } from '../models/DayTimesheet.js';
 import { TimesheetEntry } from '../models/TimesheetEntry.js';
 import { ApiError } from '../utils/ApiError.js';
 import { addDays, getDateRange } from '../utils/dateUtils.js';
-import { MAX_DAY_MINUTES, MIN_DAY_MINUTES } from '../utils/minutes.js';
+import { MAX_DAY_MINUTES } from '../utils/minutes.js';
 import { DAY_STATUS } from '../utils/stateMachine.js';
 import { recordAudit } from './audit.service.js';
 import {
@@ -202,17 +202,15 @@ export async function deleteEntry(user, id) {
   return entry.toJSON();
 }
 
-// BR-04, spec 7.4: the status and the total are checked by the same update that submits.
+// Spec 7.4: the status and the total are checked by the same update that submits. A day only
+// needs something logged; being outside 8 to 10 hours is a warning in the app, not a rule.
 export async function submitDay(user, workDate) {
   const employeeId = user._id;
-  const dayType = (await getDayTypeLookup([workDate]))(workDate);
-  const minimum = dayType === 'working' ? MIN_DAY_MINUTES : 1;
-
   const day = await transitionDay('submit', {
     actorId: employeeId,
     employeeId,
     workDate,
-    filter: { totalMinutes: { $gte: minimum, $lte: MAX_DAY_MINUTES } },
+    filter: { totalMinutes: { $gte: 1, $lte: MAX_DAY_MINUTES } },
     // A resubmitted day starts a fresh review.
     set: { submittedAt: new Date(), reviewedBy: null, reviewedAt: null, reviewComment: null },
   });
@@ -226,9 +224,7 @@ export async function submitDay(user, workDate) {
   throw new ApiError(
     422,
     'MIN_HOURS_NOT_MET',
-    dayType === 'working'
-      ? 'At least 8 hours are needed to submit a working day'
-      : 'Add at least one entry before submitting',
+    'Add at least one entry before submitting',
   );
 }
 

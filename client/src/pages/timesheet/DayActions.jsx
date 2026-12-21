@@ -1,18 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { recallDay, submitDay } from '../../api/timesheets.js';
 import { useToast } from '../../hooks/useToast.js';
-import { MAX_DAY_MINUTES, MIN_DAY_MINUTES, toHours } from '../../utils/hours.js';
+import { MAX_DAY_MINUTES } from '../../utils/hours.js';
 
-// Why the day cannot be submitted yet, or null. The server checks the same rules (BR-04).
+// Why the day cannot be submitted yet, or null. Hours outside 8 to 10 only warn (see the
+// day total above); the server checks the same rules.
 function blockedReason({ day, hasUnsaved }) {
   if (hasUnsaved) return 'Save or add your changes before submitting.';
-  const outOfRange =
-    day.totalMinutes > MAX_DAY_MINUTES ||
-    (day.dayType === 'working' && day.totalMinutes < MIN_DAY_MINUTES);
-  if (outOfRange) {
-    return `Submit is disabled until the total is between ${toHours(MIN_DAY_MINUTES).toFixed(2)} and ${toHours(MAX_DAY_MINUTES).toFixed(2)} h.`;
-  }
   if (day.totalMinutes === 0) return 'Add at least one entry before submitting.';
+  if (day.totalMinutes > MAX_DAY_MINUTES) return 'A day cannot have more than 24 hours.';
   return null;
 }
 

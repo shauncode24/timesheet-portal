@@ -5,7 +5,13 @@ import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import DayProgressBar from '../../components/DayProgressBar.jsx';
 import { EmptyState } from '../../components/PageState.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
-import { MAX_DAY_MINUTES, MIN_DAY_MINUTES, parseHours, toHours } from '../../utils/hours.js';
+import {
+  MAX_DAY_MINUTES,
+  MIN_DAY_MINUTES,
+  USUAL_MAX_DAY_MINUTES,
+  parseHours,
+  toHours,
+} from '../../utils/hours.js';
 import AddEntryForm from './AddEntryForm.jsx';
 import CopyPreviousDay from './CopyPreviousDay.jsx';
 import DayActions from './DayActions.jsx';
@@ -30,6 +36,7 @@ export default function DayEditor({ day, onDirtyChange }) {
     (parseHours(newHours) ?? 0);
   const isOverCap = liveTotal > MAX_DAY_MINUTES;
   const needsMinimum = day.dayType === 'working' && liveTotal < MIN_DAY_MINUTES;
+  const aboveUsual = liveTotal > USUAL_MAX_DAY_MINUTES;
 
   const dirty = day.entries.filter((entry) => {
     const draft = drafts[entry._id];
@@ -96,6 +103,7 @@ export default function DayEditor({ day, onDirtyChange }) {
   });
 
   const overBy = fixed(liveTotal - MAX_DAY_MINUTES);
+  const aboveBy = fixed(liveTotal - USUAL_MAX_DAY_MINUTES);
   const underBy = fixed(MIN_DAY_MINUTES - liveTotal);
 
   return (
@@ -179,11 +187,17 @@ export default function DayEditor({ day, onDirtyChange }) {
           <h2 className="eyebrow">Day total: {fixed(liveTotal)} h</h2>
           {isOverCap ? (
             <p role="alert" className="text-sm font-semibold text-danger">
-              Over the 10 h maximum by {overBy} h
+              {overBy} h over the 24 h a day can hold
+            </p>
+          ) : aboveUsual ? (
+            <p className="text-sm font-semibold text-warning">
+              {aboveBy} h above the usual 10 h. You can still save and submit.
             </p>
           ) : needsMinimum ? (
             editable && (
-              <p className="text-sm font-semibold text-warning">Below the 8 h minimum by {underBy} h</p>
+              <p className="text-sm font-semibold text-warning">
+                {underBy} h below the usual 8 h. You can still save and submit.
+              </p>
             )
           ) : (
             liveTotal > 0 && (

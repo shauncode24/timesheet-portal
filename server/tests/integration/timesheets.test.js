@@ -152,19 +152,25 @@ describe('rules', () => {
     await expectTotal(60);
   });
 
-  it('accepts exactly 10 hours and rejects 15 minutes more (BR-03)', async () => {
-    const first = await add({ minutes: 585 });
-    expect((await add({ taskId: tasks[1].id, minutes: 30 })).body.error.code).toBe(
+  // BR-03 (changed): 10 hours is only a warning, so the day holds up to 24 hours.
+  it('accepts more than 10 hours, up to exactly 24, and rejects 15 minutes more (BR-03)', async () => {
+    await add({ minutes: 600 });
+    await add({ taskId: tasks[1].id, minutes: 600 });
+    const third = await add({ taskId: tasks[2].id, minutes: 225 });
+    expect(third.status).toBe(201);
+    await expectTotal(1425);
+
+    expect((await add({ taskId: tasks[3].id, minutes: 30 })).body.error.code).toBe(
       'DAILY_CAP_EXCEEDED',
     );
-    expect((await add({ taskId: tasks[1].id, minutes: 15 })).status).toBe(201);
-    await expectTotal(600);
+    expect((await add({ taskId: tasks[3].id, minutes: 15 })).status).toBe(201);
+    await expectTotal(1440);
 
-    const edit = await api(user, 'patch', `/entries/${first.body.data._id}`).send({
-      minutes: 600,
+    const edit = await api(user, 'patch', `/entries/${third.body.data._id}`).send({
+      minutes: 240,
     });
     expect(edit.body.error.code).toBe('DAILY_CAP_EXCEEDED');
-    await expectTotal(600);
+    await expectTotal(1440);
   });
 
   it.each(['submitted', 'approved'])('locks a %s day (BR-10)', async (status) => {
@@ -197,8 +203,8 @@ describe('rules', () => {
 });
 
 describe('concurrency', () => {
-  it('never exceeds 10 hours with 20 parallel requests of 1 hour', async () => {
-    const many = await createTasks((await createProject([user])).project, 20);
+  it('never exceeds 24 hours with 30 parallel requests of 1 hour', async () => {
+    const many = await createTasks((await createProject([user])).project, 30);
     const projectId = String(many[0].projectId);
 
     const responses = await Promise.all(
@@ -206,9 +212,9 @@ describe('concurrency', () => {
     );
 
     const statuses = responses.map((res) => res.status);
-    expect(statuses.filter((status) => status === 201)).toHaveLength(10);
-    expect(statuses.filter((status) => status === 409)).toHaveLength(10);
-    await expectTotal(600);
+    expect(statuses.filter((status) => status === 201)).toHaveLength(24);
+    expect(statuses.filter((status) => status === 409)).toHaveLength(6);
+    await expectTotal(1440);
   });
 
   it('stays consistent when one entry is edited many times at once', async () => {

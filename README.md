@@ -11,7 +11,7 @@ TimeSheet Portal is a MERN application where employees log daily time against pr
 - **Accounts:** login, forced first password change, roles (employee, manager, admin), login rate limit
 - **Master data (admin):** employees, projects with members and tasks, holidays
 - **Dashboard:** role-specific counts for today, this week, missing and rejected days, and pending approvals
-- **Timesheets:** day view with week strip, 8 to 10 hour band, copy previous working day, submit and recall
+- **Timesheets:** day view with week strip, 8 to 10 hour band shown as a warning only, copy previous working day, submit and recall
 - **Approvals:** review queue, approve (one or in bulk), reject with a comment, admin reopen
 - **Reports:** personal summary, monthly employee-by-day grid, employee and project totals, compliance, CSV export
 - **Audit log (admin):** filterable record of every change
@@ -93,7 +93,7 @@ Services and utils are at 98% and 100% line coverage. Every business rule BR-01 
 
 ### Reconcile
 
-The daily total on a day is a counter that enforces the 10-hour cap. `npm run reconcile` recomputes it from the entries and lists every day where they disagree (it exits with code 1 if any). `npm run reconcile -- --fix` repairs the totals. It only changes the counter, never an entry or a status.
+The daily total on a day is a counter that enforces the 24-hour limit a day can hold (8 to 10 hours is a warning, not a limit). `npm run reconcile` recomputes it from the entries and lists every day where they disagree (it exits with code 1 if any). `npm run reconcile -- --fix` repairs the totals. It only changes the counter, never an entry or a status.
 
 ### Security
 
@@ -106,7 +106,7 @@ Driven in headless Chrome against the real API on a freshly seeded database. Las
 | Area | Check | Result |
 |---|---|---|
 | Employee | Login, dashboard shows own counts, no manager or admin links | Pass |
-| Employee | Submit is disabled under 8 h, enabled at exactly 8 h, adding past 10 h is blocked | Pass |
+| Employee | Hours outside 8 to 10 only warn and never block saving or submitting (this rule changed after the QA run; the old checks for blocking at 8 h and 10 h no longer apply) | Re-run by hand |
 | Employee | Submit locks the day and offers Recall; my summary loads | Pass |
 | Employee | `/approvals` and `/admin/*` are refused | Pass |
 | Manager | Approvals queue lists submitted days; rejecting needs a comment | Pass |

@@ -31,19 +31,31 @@ async function employeeWith(minutes, date) {
   return { user, project };
 }
 
-describe('submit (BR-04)', () => {
+describe('submit', () => {
   const working = recentDate();
 
-  it('rejects under 8 hours on a working day and accepts exactly 8', async () => {
+  // BR-04 (changed): 8 to 10 hours is only a warning in the app, never a rule.
+  it('accepts a working day under 8 hours, at 8 and over 10', async () => {
     const short = await employeeWith(465, working);
-    const refused = await submit(short.user, working);
-    expect(refused.status).toBe(422);
-    expect(refused.body.error.code).toBe('MIN_HOURS_NOT_MET');
+    const res = await submit(short.user, working);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ status: 'submitted', totalMinutes: 465 });
 
     const full = await employeeWith(480, working);
-    const res = await submit(full.user, working);
-    expect(res.status).toBe(200);
-    expect(res.body.data).toMatchObject({ status: 'submitted', totalMinutes: 480 });
+    expect((await submit(full.user, working)).status).toBe(200);
+
+    const long = await employeeWith(600, working);
+    const extra = await createTasks(long.project, 1);
+    const more = await api(long.user, '/entries').send({
+      workDate: working,
+      projectId: long.project.id,
+      taskId: extra[0].id,
+      minutes: 120,
+    });
+    expect(more.status).toBe(201);
+    const over = await submit(long.user, working);
+    expect(over.status).toBe(200);
+    expect(over.body.data).toMatchObject({ status: 'submitted', totalMinutes: 720 });
   });
 
   it('accepts any hours on a weekend', async () => {
