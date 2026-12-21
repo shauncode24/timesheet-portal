@@ -37,14 +37,12 @@ client/src/   api, components, context, hooks, pages, routes, styles, utils
 Requirements: Node.js 20.19 or later, and MongoDB (local or an Atlas cluster).
 
 ```bash
-cd server
-npm install
-cp .env.example .env   # set MONGODB_URI, and JWT_SECRET to a random string of 32+ characters
-
-cd ../client
-npm install
-cp .env.example .env
+cp .env.example .env   # at the repo root: set MONGODB_URI, and JWT_SECRET to a random string of 32+ characters
+cd server && npm install
+cd ../client && npm install
 ```
+
+There is one `.env`, at the repo root. The server reads all of it; the client reads only the `VITE_` variable.
 
 ## Instructions to run the application
 
