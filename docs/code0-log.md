@@ -20,7 +20,7 @@ Checked the dashboard to make sure all five cards appeared in one row, with prop
 ### Outcome
 The dashboard now looks more organised and compact, with all five summary cards aligned neatly in a single row.
 
-Screenshot: [session](screenshots/code0-01.png)
+![Code0 session for activity](screenshots/code0-01.png)
 
 ---
 
@@ -38,7 +38,7 @@ Checked that the sidebar could switch between expanded and collapsed states, nav
 ### Outcome
 The sidebar navigation was redesigned to offer a more compact and flexible layout, improving usability and making better use of the available screen space.
 
-Screenshot: [session](screenshots/code0-02.png)
+![Code0 session for activity](screenshots/code0-02.png)
 
 ---
 
@@ -56,7 +56,7 @@ Checked that the warning appears when navigating away with unsaved edits, provid
 ### Outcome
 An additional safeguard was introduced to protect users from losing unsaved timesheet changes, making the editing experience more reliable and user-friendly.
 
-Screenshot: [session](screenshots/code0-03.png)
+![Code0 session for activity](screenshots/code0-03.png)
 
 ---
 
@@ -74,7 +74,7 @@ Checked whether the reminder appears when a timesheet is pending, whether users 
 ### Outcome
 An in-app reminder mechanism was introduced to make pending timesheet submissions more visible and reduce the chances of users forgetting to complete them.
 
-Screenshot: [session](screenshots/code0-04.png)
+![Code0 session for activity](screenshots/code0-04.png)
 
 ---
 
@@ -92,4 +92,4 @@ Checked whether the Swagger documentation was accessible at /api/docs and whethe
 ### Outcome
 The project now has a centralised API documentation interface, making it easier to understand, explore, and test backend endpoints without manually inspecting the route implementations.
 
-Screenshot: [session](screenshots/code0-05.png)
+![Code0 session for activity](screenshots/code0-05.png)
