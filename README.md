@@ -2,10 +2,7 @@
 
 A MERN application where employees log daily time against projects and tasks, managers approve days and read monthly reports, and the daily-hours rules are enforced by the system.
 
-Built for the Frigga Cloud Software Developer Intern practical task, using MongoDB, Express.js, React.js and Node.js, with the Code0 VS Code extension as the AI development tool.
-
-- **Repository:** https://github.com/shauncode24/timesheet-portal
-- **Live demo:** not deployed. Run it locally with the steps below.
+- **Repository:** https://github.com/shauncode24/timesheet-portalS
 
 ## Table of contents
 
@@ -203,30 +200,6 @@ The daily total on a day is a counter that enforces the 24-hour limit a day can 
 
 helmet headers, a CORS allowlist (`CLIENT_ORIGIN`), a 100 kb body limit, `express-mongo-sanitize` plus Zod validation against NoSQL injection, bcrypt passwords, and a login limit of 10 attempts per 15 minutes per IP.
 
-### Manual QA checklist
-
-Driven in headless Chrome against the real API on a freshly seeded database. Last run: 59 of 63 automated checks passed; the four that did not are listed at the end and are not claimed as passing.
-
-| Area | Check | Result |
-|---|---|---|
-| Employee | Login, dashboard shows own counts, no manager or admin links | Pass |
-| Employee | Hours outside 8 to 10 only warn and never block saving or submitting (this rule changed after the QA run; the old checks for blocking at 8 h and 10 h no longer apply) | Re-run by hand |
-| Employee | Submit locks the day and offers Recall; my summary loads | Pass |
-| Employee | `/approvals` and `/admin/*` are refused | Pass |
-| Manager | Approvals queue lists submitted days; rejecting needs a comment | Pass |
-| Manager | Monthly grid, employee, project and compliance reports and dashboard load; admin pages refused | Pass |
-| Admin | Forced password change shows no sidebar; employees, projects, holidays, audit and dashboard load; audit shows the actions | Pass |
-| 360 px | All 13 pages: no sideways page scroll, every input labelled | Pass |
-| Network | A failed request shows an error with Retry, and Retry recovers the page | Pass |
-| Session | An invalid token redirects to the login page | Pass |
-| Keyboard | A focused control shows an outline | Pass |
-
-Not yet passing or not yet checked:
-
-- Opening a review from the queue, rejecting, resubmitting and approving was not completed in the browser run (the script could not open the review panel). The API behind it is covered by `approvals.test.js`. Repeat this by hand.
-- Tabbing from the week strip into the entry form was not verified: the script ran on a day that was already submitted, which has no form. Repeat this by hand.
-- Opening an exported CSV in a spreadsheet was not automated. Repeat this by hand.
-
 ## Known limitations
 
 - No leave management, payroll or notifications. Passwords are reset by an admin.
@@ -247,10 +220,16 @@ I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?
 | 1 | **Dashboard layout fix:** five summary cards in one row | Adjusted the card layout so the cards no longer wrap | Checked all five cards sit in one row with proper spacing and no overlap | Compact, aligned dashboard ([screenshot](docs/screenshots/code0-01.png)) |
 | 2 | **Sidebar redesign:** collapsible, role-aware navigation | Proposed a more flexible navigation structure with expanded and collapsed states | Toggled both states, checked icons stay reachable and the main content resizes | Sidebar that saves screen space ([screenshot](docs/screenshots/code0-02.png)) |
 | 3 | **Unsaved-changes warning** on the timesheet page | Implemented detection of unsaved edits and the prompt on leaving, refreshing or closing | Checked the prompt appears with unsaved edits, offers stay or discard, and does not appear after saving | Users no longer lose edits by accident ([screenshot](docs/screenshots/code0-03.png)) |
-| 4 | **Missing-timesheet reminders:** in-app banner | Asked whether the banner should be dismissible, where it should appear and how long to wait before showing it again, then implemented my answers | Checked the banner appears when a timesheet is pending, links to the Timesheet page, and disappears after submission | Pending timesheets are harder to forget |
+| 4 | **Missing-timesheet reminders:** in-app banner | Asked whether the banner should be dismissible, where it should appear and how long to wait before showing it again, then implemented my answers | Checked the banner appears when a timesheet is pending, links to the Timesheet page, and disappears after submission | Pending timesheets are harder to forget ([screenshot](docs/screenshots/code0-04.png)) |
+| 5 | **API documentation:** OpenAPI / Swagger spec for the backend | Inspected the existing routes, generated an OpenAPI spec covering endpoints, parameters and responses, and served it at `/api/docs` | Opened `/api/docs` and checked the endpoints are listed with the right methods and descriptions | One place to explore and try the API without reading the route code ([screenshot](docs/screenshots/code0-05.png)) |
+
+### API documentation
+
+With the server running, open **http://localhost:5000/api/docs** to browse and try every endpoint in Swagger UI. The raw spec is at `/api/docs/openapi.json`. The page loads Swagger UI from a CDN, so it needs an internet connection.
 
 ## Project documents
 
 - [docs/SPEC.md](docs/SPEC.md): specification and business rules
 - [docs/DECISIONS.md](docs/DECISIONS.md): key design decisions and why
 - [docs/code0-log.md](docs/code0-log.md): Code0 activity log
+- `/api/docs` (when the server is running): interactive API documentation

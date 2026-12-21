@@ -29,6 +29,7 @@ describe('GET /api/docs', () => {
     expect(spec.status).toBe(200);
     expect(spec.body.openapi).toBe('3.0.3');
     expect(spec.body.paths['/health'].get).toBeDefined();
+    expect(spec.body.paths['/health'].get.security).toEqual([]);
     expect(spec.body.paths['/timesheets/entries'].post).toBeDefined();
     expect(spec.body.components.securitySchemes.bearerAuth).toEqual({
       type: 'http',

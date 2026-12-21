@@ -12,6 +12,7 @@ Suggested activities (§17): Express scaffolding; Mongoose models and indexes; t
 In the Dashboard UI, the ensure all five summary cards are displayed in a single horizontal row without wrapping.
 
 ### How it helped
+It found where the summary cards are rendered in the dashboard page and changed the container to a non-wrapping flex row (`flex flex-nowrap gap-4`). That keeps all five cards on a single line with even spacing, instead of letting the fifth card drop onto a second row when the space is tight. It was a small, targeted layout change, so it was quick to review in the diff.
 
 ### What I verified independently
 Checked the dashboard to make sure all five cards appeared in one row, with proper spacing and no overlapping or distorted content.
@@ -77,14 +78,18 @@ Screenshot: [session](screenshots/code0-04.png)
 
 ---
 
-## Activity 5: <title>
+## Activity 5: OpenAPI / Swagger API Documentation
 
 ### What I asked
+Generate an OpenAPI/Swagger specification for all existing backend API routes and make the documentation accessible through /api/docs.
 
 ### How it helped
+Code0 helped inspect the existing API routes and generate structured API documentation, including endpoints, request parameters, response formats, and relevant details. It also helped configure the documentation to be served directly through /api/docs.
 
 ### What I verified independently
+Checked whether the Swagger documentation was accessible at /api/docs and whether the existing API endpoints were listed with their corresponding methods and descriptions.
 
 ### Outcome
+The project now has a centralised API documentation interface, making it easier to understand, explore, and test backend endpoints without manually inspecting the route implementations.
 
 Screenshot: [session](screenshots/code0-05.png)
