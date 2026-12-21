@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth.js';
 import { NAV_ITEMS } from '../routes/navigation.js';
 
 const linkClass = ({ isActive }) =>
-  `block rounded-md px-3 py-2.5 text-[15px] ${
+  `block rounded-md px-3 py-1.5 text-sm ${
     isActive ? 'bg-surface-muted font-semibold text-accent' : 'text-ink-muted hover:bg-surface-muted'
   }`;
 
@@ -12,10 +12,18 @@ const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
-  // While a password change is forced, every other link would only redirect back.
-  const items = user.mustChangePassword
-    ? []
-    : NAV_ITEMS.filter((item) => !item.hidden && item.roles.includes(user.role));
+  const items = NAV_ITEMS.filter((item) => !item.hidden && item.roles.includes(user.role));
+
+  // A forced password change is the whole screen: there is nowhere else to go.
+  if (user.mustChangePassword) {
+    return (
+      <main className="flex min-h-screen items-center justify-center p-4">
+        <div className="w-full">
+          <Outlet />
+        </div>
+      </main>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">

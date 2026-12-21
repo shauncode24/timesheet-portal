@@ -22,7 +22,7 @@ export const AUDIT_ACTION_LABELS = {
 };
 
 export const ENTITY_TYPE_LABELS = {
-  User: 'Employee',
+  User: 'User',
   Project: 'Project',
   Task: 'Task',
   Holiday: 'Holiday',

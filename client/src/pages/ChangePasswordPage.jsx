@@ -14,7 +14,7 @@ const CHECKS = [
 ];
 
 export default function ChangePasswordPage() {
-  const { user, setUser } = useAuth();
+  const { user, setUser, logout } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const { register, handleSubmit, setError, reset, control, formState: { errors, isSubmitting } } = useForm();
@@ -34,14 +34,14 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <div className="mx-auto mt-10 w-full max-w-[34rem] space-y-4">
+    <div className={`mx-auto w-full max-w-[26rem] space-y-4 ${user.mustChangePassword ? '' : 'mt-10'}`}>
       {user.mustChangePassword && (
-        <p className="rounded-lg border border-accent-soft bg-accent-soft px-5 py-4">
+        <p className="rounded-lg border border-accent/25 bg-accent-soft px-5 py-4 text-sm">
           You must set a new password before using the portal.
         </p>
       )}
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="card space-y-4 p-8">
-        <h1 className="text-2xl font-semibold">Choose a new password</h1>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="card space-y-3.5">
+        <h1 className="text-xl font-semibold">Choose a new password</h1>
         <FormField label={user.mustChangePassword ? 'Current (temporary) password' : 'Current password'}
           error={errors.currentPassword?.message}>
           <input type="password" autoComplete="current-password" className="input"
@@ -70,6 +70,11 @@ export default function ChangePasswordPage() {
           {isSubmitting ? 'Saving…' : 'Update password'}
         </button>
       </form>
+      {user.mustChangePassword && (
+        <button type="button" className="text-sm text-ink-muted underline" onClick={logout}>
+          Log out
+        </button>
+      )}
     </div>
   );
 }

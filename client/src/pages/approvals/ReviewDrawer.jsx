@@ -46,7 +46,7 @@ export default function ReviewDrawer({ item, onClose }) {
   const isReopen = data?.status === 'approved' && user.role === 'admin';
 
   return (
-    <aside className="card p-6">
+    <aside className="card">
       {day.isPending && <Loading />}
       {day.error && <ErrorState error={day.error} onRetry={day.refetch} />}
       {data && (

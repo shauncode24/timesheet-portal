@@ -2,30 +2,45 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { fetchAuditLogs } from '../../api/audit.js';
 import { fetchAllEmployees } from '../../api/employees.js';
-import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import FormField from '../../components/FormField.jsx';
-import Modal from '../../components/Modal.jsx';
+import PageHeader from '../../components/PageHeader.jsx';
 import { AUDIT_ACTION_LABELS, ENTITY_TYPE_LABELS } from '../../utils/auditActions.js';
 import { ORG_TIMEZONE } from '../../utils/dates.js';
 
 const NO_FILTERS = { action: '', entityType: '', actorId: '', from: '', to: '' };
 
-const formatTime = (value) =>
-  new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: ORG_TIMEZONE,
-  }).format(new Date(value));
+const format = (value, options) =>
+  new Intl.DateTimeFormat('en-GB', { ...options, hourCycle: 'h23', timeZone: ORG_TIMEZONE }).format(
+    new Date(value),
+  );
+const shortTime = (value) =>
+  format(value, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', '');
+const longTime = (value) =>
+  `${format(value, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })} IST`;
 
-function Snapshot({ title, value }) {
+// Which badge colour an action gets: green for approvals, red for rejections, blue for reopening.
+function badgeFor(action) {
+  if (action === 'day.approved') return 'approved';
+  if (action === 'day.rejected' || action === 'login_failed') return 'rejected';
+  if (action === 'day.reopened') return 'submitted';
+  return 'draft';
+}
+
+const show = (value) => (value !== null && typeof value === 'object' ? JSON.stringify(value) : String(value));
+
+function Snapshot({ title, value, tone }) {
   if (!value) return null;
   return (
-    <div>
+    <div className={`rounded-lg p-3 ${tone}`}>
       <h3 className="mb-1 text-sm font-semibold">{title}</h3>
-      <pre className="overflow-x-auto rounded-md bg-surface-muted p-2 text-xs">
-        {JSON.stringify(value, null, 2)}
-      </pre>
+      <div className="font-mono text-xs leading-relaxed break-words">
+        {Object.entries(value).map(([key, item]) => (
+          <p key={key}>
+            {key}: {show(item)}
+          </p>
+        ))}
+      </div>
     </div>
   );
 }
@@ -59,19 +74,29 @@ export default function AuditPage() {
   };
 
   const columns = [
-    { key: 'createdAt', label: 'When', render: (row) => formatTime(row.createdAt) },
-    { key: 'action', label: 'Action', render: (row) => AUDIT_ACTION_LABELS[row.action] },
-    { key: 'actor', label: 'By' },
-    { key: 'subject', label: 'About' },
+    { key: 'createdAt', label: 'Time (IST)', render: (row) => shortTime(row.createdAt) },
+    { key: 'actor', label: 'Actor', render: (row) => row.actor ?? '—' },
+    {
+      key: 'action',
+      label: 'Action',
+      render: (row) => (
+        <span className={`badge badge-${badgeFor(row.action)}`} title={AUDIT_ACTION_LABELS[row.action]}>
+          {row.action.replace('_', ' ')}
+        </span>
+      ),
+    },
+    { key: 'entityType', label: 'Entity', render: (row) => ENTITY_TYPE_LABELS[row.entityType] ?? row.entityType },
+    { key: 'subject', label: 'Subject', render: (row) => row.subject ?? '—' },
     {
       key: 'details',
-      label: 'Details',
+      label: '',
       render: (row) => (
         <button
           type="button"
           className="btn"
-          onClick={() => setOpen(row)}
-          aria-label={`Details of ${AUDIT_ACTION_LABELS[row.action]}, ${formatTime(row.createdAt)}`}
+          aria-expanded={open?._id === row._id}
+          onClick={() => setOpen(open?._id === row._id ? null : row)}
+          aria-label={`Details of ${AUDIT_ACTION_LABELS[row.action]}, ${shortTime(row.createdAt)}`}
         >
           View
         </button>
@@ -80,23 +105,17 @@ export default function AuditPage() {
   ];
 
   return (
-    <section className="space-y-4">
-      <PageHeader title="Audit log" />
+    <section className="space-y-5">
+      <PageHeader title="Audit log" subtitle="Append-only record of every audited action" />
 
-      <div className="card grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <FormField label="Action">
-          <select className="input" value={filters.action} onChange={setFilter('action')}>
-            <option value="">All</option>
-            <Options labels={AUDIT_ACTION_LABELS} />
-          </select>
-        </FormField>
-        <FormField label="Record type">
+      <div className="flex flex-wrap items-end gap-3">
+        <FormField label="Entity" className="w-40">
           <select className="input" value={filters.entityType} onChange={setFilter('entityType')}>
             <option value="">All</option>
             <Options labels={ENTITY_TYPE_LABELS} />
           </select>
         </FormField>
-        <FormField label="Done by" error={employees.error?.message}>
+        <FormField label="Actor" error={employees.error?.message} className="w-44">
           <select className="input" value={filters.actorId} onChange={setFilter('actorId')}>
             <option value="">Anyone</option>
             {employees.data?.map((employee) => (
@@ -106,44 +125,59 @@ export default function AuditPage() {
             ))}
           </select>
         </FormField>
-        <FormField label="From">
+        <FormField label="Action" className="w-52">
+          <select className="input" value={filters.action} onChange={setFilter('action')}>
+            <option value="">All actions</option>
+            <Options labels={AUDIT_ACTION_LABELS} />
+          </select>
+        </FormField>
+        <FormField label="From" className="w-40">
           <input type="date" className="input" value={filters.from} onChange={setFilter('from')} />
         </FormField>
-        <FormField label="To">
+        <FormField label="To" className="w-40">
           <input type="date" className="input" value={filters.to} onChange={setFilter('to')} />
         </FormField>
       </div>
 
-      <DataTable
-        caption="Audit log, newest first"
-        columns={columns}
-        rows={list.data?.items ?? []}
-        meta={list.data?.meta}
-        onPageChange={setPage}
-        isLoading={list.isPending}
-        error={list.error}
-        onRetry={list.refetch}
-        emptyMessage="No records match these filters."
-      />
+      <div className={`grid items-start gap-5 ${open ? 'lg:grid-cols-[1.7fr_1fr]' : ''}`}>
+        <DataTable
+          caption="Audit log, newest first"
+          columns={columns}
+          rows={list.data?.items ?? []}
+          rowClass={(row) => (open?._id === row._id ? 'bg-accent-soft' : '')}
+          meta={list.data?.meta}
+          onPageChange={setPage}
+          isLoading={list.isPending}
+          error={list.error}
+          onRetry={list.refetch}
+          emptyMessage="No records match these filters."
+        />
 
-      {open && (
-        <Modal
-          title={AUDIT_ACTION_LABELS[open.action]}
-          onClose={() => setOpen(null)}
-          variant="drawer"
-        >
-          <div className="space-y-3">
+        {open && (
+          <aside className="card space-y-3" aria-label="Record details">
+            <div className="flex items-start justify-between gap-3">
+              <p className="eyebrow !text-[15px] break-all">{open.action.replace('_', ' ')}</p>
+              <button
+                type="button"
+                className="text-sm text-ink-muted underline"
+                onClick={() => setOpen(null)}
+              >
+                Close
+              </button>
+            </div>
             <p className="text-sm text-ink-muted">
-              {formatTime(open.createdAt)}
-              {open.actor && `, by ${open.actor}`}
-              {open.subject && `, about ${open.subject}`}
+              {open.actor && `${open.actor} · `}
+              {longTime(open.createdAt)}
+              {open.subject && ` · about ${open.subject}`}
             </p>
-            {open.reason && <p className="text-sm break-words">Reason: {open.reason}</p>}
-            <Snapshot title="Before" value={open.before} />
-            <Snapshot title="After" value={open.after} />
-          </div>
-        </Modal>
-      )}
+            {open.reason && <p className="text-sm break-words text-ink-muted">Reason: “{open.reason}”</p>}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Snapshot title="Before" value={open.before} tone="bg-danger-wash" />
+              <Snapshot title="After" value={open.after} tone="bg-success-soft/40" />
+            </div>
+          </aside>
+        )}
+      </div>
     </section>
   );
 }

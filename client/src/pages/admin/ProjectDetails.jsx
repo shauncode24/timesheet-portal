@@ -2,14 +2,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { createProject, updateProject } from '../../api/projects.js';
 import FormField from '../../components/FormField.jsx';
-import Modal from '../../components/Modal.jsx';
 import { useToast } from '../../hooks/useToast.js';
 import { applyServerErrors } from '../../utils/formErrors.js';
 import { PROJECT_STATUS_LABELS } from '../../utils/projectStatus.js';
 
 const FIELDS = ['code', 'name', 'description', 'status', 'startDate', 'endDate'];
 
-export default function ProjectFormDialog({ project, onClose }) {
+// The details form of one project, or an empty one for a new project.
+export default function ProjectDetails({ project, onSaved }) {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const {
@@ -28,21 +28,22 @@ export default function ProjectFormDialog({ project, onClose }) {
       const details = { ...values, endDate: endDate || null };
       return project ? updateProject(project._id, details) : createProject(details);
     },
-    onSuccess: () => {
+    onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
       showToast(project ? 'Project updated' : 'Project created', 'success');
-      onClose();
+      onSaved(saved);
     },
     onError: (error) => applyServerErrors(error, setError, FIELDS),
   });
 
   return (
-    <Modal title={project ? 'Edit project' : 'New project'} onClose={onClose}>
-      <form
-        onSubmit={handleSubmit((values) => save.mutate(values))}
-        noValidate
-        className="space-y-3"
-      >
+    <form
+      onSubmit={handleSubmit((values) => save.mutate(values))}
+      noValidate
+      className="card space-y-3"
+    >
+      <h2 className="eyebrow">{project ? `${project.code} · Details` : 'New project'}</h2>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[7rem_1fr_9rem_9.5rem]">
         <FormField label="Code" error={errors.code?.message}>
           <input
             className="input"
@@ -63,13 +64,6 @@ export default function ProjectFormDialog({ project, onClose }) {
             })}
           />
         </FormField>
-        <FormField label="Description" error={errors.description?.message}>
-          <textarea
-            rows={3}
-            className="input"
-            {...register('description', { maxLength: { value: 1000, message: 'Too long' } })}
-          />
-        </FormField>
         <FormField label="Status" error={errors.status?.message}>
           <select className="input" {...register('status')}>
             {Object.entries(PROJECT_STATUS_LABELS).map(([value, label]) => (
@@ -79,10 +73,19 @@ export default function ProjectFormDialog({ project, onClose }) {
             ))}
           </select>
         </FormField>
-        <FormField label="Start date" error={errors.startDate?.message}>
+        <FormField label="Start" error={errors.startDate?.message}>
           <input type="date" className="input" {...register('startDate', { required: 'Required' })} />
         </FormField>
-        <FormField label="End date (optional)" error={errors.endDate?.message}>
+      </div>
+      <FormField label="Description (optional)" error={errors.description?.message}>
+        <textarea
+          rows={2}
+          className="input"
+          {...register('description', { maxLength: { value: 1000, message: 'Too long' } })}
+        />
+      </FormField>
+      <div className="flex flex-wrap items-start gap-3">
+        <FormField label="End (optional)" error={errors.endDate?.message} className="w-44">
           <input
             type="date"
             className="input"
@@ -92,15 +95,15 @@ export default function ProjectFormDialog({ project, onClose }) {
             })}
           />
         </FormField>
-        {errors.root && (
-          <p role="alert" className="text-sm text-danger">
-            {errors.root.message}
-          </p>
-        )}
-        <button type="submit" disabled={save.isPending} className="btn btn-primary">
-          {save.isPending ? 'Saving…' : 'Save'}
+        <button type="submit" disabled={save.isPending} className="btn btn-primary mt-[1.45rem]">
+          {save.isPending ? 'Saving…' : project ? 'Save' : 'Create project'}
         </button>
-      </form>
-    </Modal>
+      </div>
+      {errors.root && (
+        <p role="alert" className="text-sm text-danger">
+          {errors.root.message}
+        </p>
+      )}
+    </form>
   );
 }

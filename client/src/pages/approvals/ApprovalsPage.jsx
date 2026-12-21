@@ -19,7 +19,7 @@ const submittedAt = (value) =>
     hour12: false, timeZone: ORG_TIMEZONE,
   })
     .format(new Date(value))
-    .replace(/^(\w+) (\d+ \w+)/, '$1 $2,');
+    .replace(/^(\w+),? (\d+ \w+),?/, '$1 $2,');
 
 export default function ApprovalsPage() {
   const { user } = useAuth();
@@ -89,28 +89,34 @@ export default function ApprovalsPage() {
       label: 'Employee',
       sortValue: (row) => row.employee.name,
       render: (row) => (
-        <span className="text-xs font-semibold tracking-[0.08em] text-heading uppercase">
+        <span className="text-xs font-semibold tracking-[0.08em] whitespace-nowrap text-heading uppercase">
           {row.employee.name}
         </span>
       ),
     },
-    { key: 'workDate', label: 'Date', sortValue: (row) => row.workDate, render: (row) => formatDate(row.workDate) },
+    {
+      key: 'workDate',
+      label: 'Date',
+      sortValue: (row) => row.workDate,
+      render: (row) => <span className="whitespace-nowrap">{formatDate(row.workDate)}</span>,
+    },
     {
       key: 'totalMinutes',
       label: 'Total (h)',
       sortValue: (row) => row.totalMinutes,
       render: (row) => <strong className="tabular-nums">{(row.totalMinutes / 60).toFixed(2)}</strong>,
     },
-    {
+    // The side panel needs the room, so the queue drops this column while it is open.
+    ...(open ? [] : [{
       key: 'submittedAt',
       label: 'Submitted',
       render: (row) =>
         filters.status === 'submitted' && row.submittedAt ? (
-          <span className="text-ink-muted">{submittedAt(row.submittedAt)}</span>
+          <span className="whitespace-nowrap text-ink-muted">{submittedAt(row.submittedAt)}</span>
         ) : (
           <StatusBadge status={row.status} />
         ),
-    },
+    }]),
     {
       key: 'actions',
       label: '',

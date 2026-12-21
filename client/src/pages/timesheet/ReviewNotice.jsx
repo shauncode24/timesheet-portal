@@ -7,7 +7,7 @@ export default function ReviewNotice({ day }) {
         {day.status === 'rejected' ? 'Rejected' : 'Reviewer comment'}
         {day.reviewedBy && ` by ${day.reviewedBy}`}
       </p>
-      <p className="text-sm break-words">{day.reviewComment}</p>
+      <p className="text-sm break-words">“{day.reviewComment}”</p>
     </div>
   );
 }

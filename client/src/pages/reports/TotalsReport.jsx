@@ -1,37 +1,54 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { fetchReport } from '../../api/reports.js';
-import PageHeader from '../../components/PageHeader.jsx';
 import CsvExportButton from '../../components/CsvExportButton.jsx';
 import DataTable from '../../components/DataTable.jsx';
-import DateRangePicker from '../../components/DateRangePicker.jsx';
-import Modal from '../../components/Modal.jsx';
-import StatusFilter, { COUNTED_STATUSES } from '../../components/StatusFilter.jsx';
+import { QuickRanges, RangeFields } from '../../components/DateRangePicker.jsx';
+import PageHeader from '../../components/PageHeader.jsx';
+import StatusFilter, { COUNTED_STATUSES, statusPhrase } from '../../components/StatusFilter.jsx';
 import { QUICK_RANGES, rangeError } from '../../utils/ranges.js';
 
 const thisMonth = QUICK_RANGES.find((range) => range.key === 'thisMonth');
 
-export function Breakdown({ title, items, labelOf }) {
+// A card holding a small table: `head` is the column labels, `rows` an array of cell arrays.
+export function BreakdownCard({ title, head, rows }) {
   return (
-    <div className="mb-4">
-      <h3 className="mb-1 font-semibold">{title}</h3>
-      <ul className="divide-y divide-line text-sm">
-        {items.map((item) => (
-          <li key={labelOf(item)} className="flex justify-between gap-3 py-1">
-            <span>{labelOf(item)}</span>
-            <span className="tabular-nums">{item.hours} h</span>
-          </li>
-        ))}
-      </ul>
+    <div className="card">
+      <h2 className="eyebrow mb-3">{title}</h2>
+      <table className="w-full text-left text-sm">
+        <caption className="sr-only">{title}</caption>
+        <thead className="border-b border-line">
+          <tr>
+            {head.map((label) => (
+              <th key={label} scope="col">
+                {label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="tabular-nums">
+          {rows.map((cells, index) => (
+            <tr key={index} className="border-b border-line/70 last:border-b-0">
+              {cells.map((cell, cellIndex) => (
+                <td key={cellIndex}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
-// The frame shared by the employee and project totals: filters, table, CSV and a detail drawer.
-export default function TotalsReport({ title, path, columns, rowKey, detailTitle, renderDetail }) {
+/*
+ * The frame shared by the employee and project totals: ranges, filters, the table, and a
+ * breakdown of the selected row (the first one until another is chosen) underneath.
+ */
+export default function TotalsReport({ title, about, path, columns, rowKey, renderDetail }) {
   const [range, setRange] = useState(() => thisMonth.get());
   const [status, setStatus] = useState(COUNTED_STATUSES);
-  const [open, setOpen] = useState(null);
+  const [selectedKey, setSelectedKey] = useState(null);
+  const fromRef = useRef(null);
   const valid = !rangeError(range);
   const filters = { ...range, status };
 
@@ -40,63 +57,42 @@ export default function TotalsReport({ title, path, columns, rowKey, detailTitle
     queryFn: () => fetchReport(path, filters),
     enabled: valid,
   });
-
-  const allColumns = [
-    ...columns,
-    {
-      key: 'details',
-      label: 'Details',
-      render: (row) => (
-        <button
-          type="button"
-          className="btn"
-          onClick={() => setOpen(row)}
-          aria-label={`Details for ${row.name}`}
-        >
-          View
-        </button>
-      ),
-    },
-  ];
+  const rows = report.data?.rows ?? [];
+  const selected = rows.find((row) => rowKey(row) === selectedKey) ?? rows[0];
 
   return (
-    <section className="space-y-4">
-      <PageHeader title={title}>
+    <section className="space-y-5">
+      <PageHeader title={title} subtitle={`${about} · ${statusPhrase(status)}`}>
+        <QuickRanges value={range} onChange={setRange} onCustom={() => fromRef.current?.focus()} />
         <CsvExportButton
           path={path}
           filters={filters}
           filename={`${path}_${range.from}_${range.to}.csv`}
-          disabled={!valid || !report.data?.rows.length}
+          disabled={!valid || !rows.length}
         />
       </PageHeader>
 
-      <div className="card space-y-3">
-        <DateRangePicker value={range} onChange={setRange} />
+      <div className="flex flex-wrap items-end gap-3">
+        <RangeFields value={range} onChange={setRange} fromRef={fromRef} />
         <StatusFilter value={status} onChange={setStatus} />
       </div>
 
       {valid && (
         <>
-          {report.data && (
-            <p className="text-sm text-ink-muted">Total: {report.data.totals.hours} hours</p>
-          )}
           <DataTable
             caption={title}
-            columns={allColumns}
-            rows={report.data?.rows ?? []}
+            columns={columns}
+            rows={rows}
             rowKey={rowKey}
+            rowClass={(row) => (selected && rowKey(row) === rowKey(selected) ? 'bg-accent-soft' : '')}
+            onRowClick={(row) => setSelectedKey(rowKey(row))}
             isLoading={report.isPending}
             error={report.error}
             onRetry={report.refetch}
             emptyMessage="No time logged in this range."
           />
+          {selected && renderDetail(selected)}
         </>
-      )}
-
-      {open && (
-        <Modal title={detailTitle(open)} onClose={() => setOpen(null)} variant="drawer">
-          {renderDetail(open)}
-        </Modal>
       )}
     </section>
   );

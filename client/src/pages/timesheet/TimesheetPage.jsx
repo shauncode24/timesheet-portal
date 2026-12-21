@@ -4,7 +4,7 @@ import { fetchDay, fetchWeek } from '../../api/timesheets.js';
 import PageHeader from '../../components/PageHeader.jsx';
 import { ErrorState, Loading } from '../../components/PageState.jsx';
 import WeekStrip from '../../components/WeekStrip.jsx';
-import { addDays, isDateString, today, weekStart } from '../../utils/dates.js';
+import { addDays, formatDate, isDateString, today, weekStart } from '../../utils/dates.js';
 import DayEditor from './DayEditor.jsx';
 
 export default function TimesheetPage() {
@@ -21,23 +21,20 @@ export default function TimesheetPage() {
   };
 
   return (
-    <section className="max-w-3xl space-y-4">
-      <PageHeader title="My timesheet">
-          <button type="button" className="btn" onClick={() => select(addDays(date, -7))}>
-            Previous week
-          </button>
-          <button type="button" className="btn" onClick={() => select(addDays(date, 7))}>
-            Next week
-          </button>
-          <label className="flex items-center gap-2 text-sm">
-            Date
-            <input
-              type="date"
-              className="input"
-              value={date}
-              onChange={(event) => select(event.target.value)}
-            />
-          </label>
+    <section className="space-y-4">
+      <PageHeader
+        title="Timesheet"
+        subtitle={formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+      >
+        <button type="button" className="btn" aria-label="Previous week" onClick={() => select(addDays(date, -7))}>
+          ‹
+        </button>
+        <button type="button" className="btn" onClick={() => select(today())}>
+          Today
+        </button>
+        <button type="button" className="btn" aria-label="Next week" onClick={() => select(addDays(date, 7))}>
+          ›
+        </button>
       </PageHeader>
 
       {week.isPending && <Loading label="Loading week…" />}

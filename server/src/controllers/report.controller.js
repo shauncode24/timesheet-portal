@@ -1,4 +1,4 @@
-import { getCompliance } from '../services/compliance.service.js';
+import { complianceCsv, getCompliance } from '../services/compliance.service.js';
 import * as monthlyReportService from '../services/monthlyReport.service.js';
 import * as myReportService from '../services/myReport.service.js';
 import * as totalsService from '../services/totalsReport.service.js';
@@ -42,5 +42,8 @@ export const projectTotals = totalsHandler(
 );
 
 export async function compliance(req, res) {
-  sendSuccess(res, await getCompliance(req.validated.query));
+  const { format, ...query } = req.validated.query;
+  const report = await getCompliance(query);
+  if (format !== 'csv') return sendSuccess(res, report);
+  return sendCsv(res, `compliance_${query.from}_${query.to}.csv`, complianceCsv(report));
 }

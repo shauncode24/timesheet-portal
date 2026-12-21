@@ -12,7 +12,7 @@ function Stat({ label, value, note, tone = '', to, children }) {
     <li>
       <Link to={to} className="card block h-full hover:border-accent">
         <p className="text-ink-muted">{label}</p>
-        <p className={`font-serif my-1 text-[2.4rem] leading-none font-semibold ${tone}`}>{value}</p>
+        <p className={`font-serif my-1 text-[2rem] leading-none font-semibold ${tone}`}>{value}</p>
         {children ?? <p className="text-sm text-ink-muted">{note}</p>}
       </Link>
     </li>
@@ -29,7 +29,7 @@ function greeting() {
 
 function Attention({ badge, tone, title, text, to, action }) {
   return (
-    <li className="flex items-center justify-between gap-4 border-b border-line py-4 last:border-b-0">
+    <li className="flex items-center justify-between gap-4 border-b border-line py-3.5 last:border-b-0">
       <div className="flex items-start gap-3">
         <span className={`badge badge-${tone} mt-0.5`}>{badge}</span>
         <div>

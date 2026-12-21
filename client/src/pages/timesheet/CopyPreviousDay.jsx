@@ -18,7 +18,7 @@ export default function CopyPreviousDay({ date }) {
   const skipped = copy.data?.skipped ?? [];
 
   return (
-    <div className="space-y-2">
+    <div className="mt-4 space-y-2">
       <button type="button" className="btn" disabled={copy.isPending} onClick={() => copy.mutate()}>
         {copy.isPending ? 'Copying…' : 'Copy previous working day'}
       </button>

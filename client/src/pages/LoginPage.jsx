@@ -21,12 +21,12 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-[34rem]">
-        <p className="font-serif mb-3 text-2xl font-semibold text-accent">TimeSheet Portal</p>
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="card space-y-4 p-8">
+      <div className="w-full max-w-[26rem]">
+        <p className="font-serif mb-3 text-xl font-semibold text-accent">TimeSheet Portal</p>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="card space-y-3.5">
           <div>
-            <h1 className="text-2xl font-semibold">Sign in</h1>
-            <p className="mt-1 text-ink-muted">Accounts are created by your admin. There is no public signup.</p>
+            <h1 className="text-xl font-semibold">Sign in</h1>
+            <p className="mt-1 text-sm text-ink-muted">Accounts are created by your admin. There is no public signup.</p>
           </div>
           <FormField label="Email" error={errors.email?.message}>
             <input type="email" autoComplete="username" placeholder="you@company.com" className="input"
@@ -40,7 +40,7 @@ export default function LoginPage() {
           <button type="submit" disabled={isSubmitting} className="btn btn-primary w-full">
             {isSubmitting ? 'Signing in…' : 'Sign in'}
           </button>
-          <p className="text-sm text-ink-muted">
+          <p className="text-xs text-ink-muted">
             Too many attempts? Login is limited to 10 tries per 15 minutes. Contact your admin to reset a password.
           </p>
         </form>

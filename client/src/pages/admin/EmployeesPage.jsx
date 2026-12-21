@@ -1,16 +1,21 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { fetchEmployees, resetEmployeePassword, setEmployeeStatus } from '../../api/employees.js';
+import {
+  fetchAllEmployees,
+  fetchEmployees,
+  resetEmployeePassword,
+  setEmployeeStatus,
+} from '../../api/employees.js';
 import PageHeader from '../../components/PageHeader.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import FormField from '../../components/FormField.jsx';
-import Modal from '../../components/Modal.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js';
 import { useToast } from '../../hooks/useToast.js';
-import EmployeeFormDialog from './EmployeeFormDialog.jsx';
+import EmployeePanel from './EmployeePanel.jsx';
 
+const ROLE_LABELS = { employee: 'Employee', manager: 'Manager', admin: 'Admin' };
 const NO_FILTERS = { search: '', role: '', department: '', isActive: '' };
 
 export default function EmployeesPage() {
@@ -39,6 +44,7 @@ export default function EmployeesPage() {
     mutationFn: (employee) => setEmployeeStatus(employee._id, !employee.isActive),
     onSuccess: (employee) => {
       queryClient.invalidateQueries({ queryKey: ['employees'] });
+      setEditing((current) => (current?.employee?._id === employee._id ? { employee } : current));
       showToast(`${employee.name} ${employee.isActive ? 'reactivated' : 'deactivated'}`, 'success');
     },
     onSettled: () => setConfirming(null),
@@ -51,62 +57,74 @@ export default function EmployeesPage() {
     onSettled: () => setConfirming(null),
   });
 
+  const allEmployees = useQuery({
+    queryKey: ['employees', 'all'],
+    queryFn: () => fetchAllEmployees({}),
+  });
+  const nameOf = new Map((allEmployees.data ?? []).map((employee) => [employee._id, employee.name]));
+  const departments = [
+    ...new Set((allEmployees.data ?? []).map((employee) => employee.department).filter(Boolean)),
+  ].sort();
+
   const columns = [
-    { key: 'employeeCode', label: 'Code', sortValue: (row) => row.employeeCode },
-    { key: 'name', label: 'Name', sortValue: (row) => row.name },
-    { key: 'email', label: 'Email', sortValue: (row) => row.email },
-    { key: 'role', label: 'Role', sortValue: (row) => row.role },
+    {
+      key: 'name',
+      label: 'Employee',
+      sortValue: (row) => row.name,
+      render: (row) => (
+        <>
+          <strong className="block">{row.name}</strong>
+          <span className="text-ink-muted">{row.employeeCode}</span>
+        </>
+      ),
+    },
+    { key: 'role', label: 'Role', sortValue: (row) => row.role, render: (row) => ROLE_LABELS[row.role] },
     { key: 'department', label: 'Department', sortValue: (row) => row.department },
+    {
+      key: 'manager',
+      label: 'Manager',
+      render: (row) => (row.managerId ? (nameOf.get(row.managerId) ?? '—') : '—'),
+    },
     {
       key: 'isActive',
       label: 'Status',
       render: (row) => (
-        <span className={row.isActive ? 'text-success' : 'text-danger'}>
+        <span className={`badge ${row.isActive ? 'badge-active' : 'badge-inactive'}`}>
           {row.isActive ? 'Active' : 'Inactive'}
         </span>
       ),
     },
     {
       key: 'actions',
-      label: 'Actions',
+      label: '',
       render: (row) => (
-        <span className="flex gap-2">
-          <button type="button" className="btn" onClick={() => setEditing({ employee: row })}>
-            Edit
-          </button>
-          <button
-            type="button"
-            className="btn whitespace-nowrap"
-            onClick={() => setConfirming({ type: 'reset', employee: row })}
-          >
-            Reset password
-          </button>
-          {row._id !== user._id && (
-            <button
-              type="button"
-              className={`btn ${row.isActive ? 'btn-danger' : ''}`}
-              onClick={() => setConfirming({ type: 'status', employee: row })}
-            >
-              {row.isActive ? 'Deactivate' : 'Reactivate'}
-            </button>
-          )}
-        </span>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setEditing({ employee: row })}
+          aria-label={`Edit ${row.name}`}
+        >
+          Edit
+        </button>
       ),
     },
   ];
 
   const target = confirming?.employee;
 
+  const editingEmployee = editing?.employee;
+  const showAside = editing || temporary;
+
   return (
-    <section className="space-y-4">
-      <PageHeader title="Employees">
+    <section className="space-y-5">
+      <PageHeader title="Employees" subtitle="Create, edit and deactivate accounts">
         <button type="button" className="btn btn-primary" onClick={() => setEditing({})}>
           New employee
         </button>
       </PageHeader>
 
-      <div className="card grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <FormField label="Search">
+      <div className="flex flex-wrap items-end gap-3">
+        <FormField label="Search" className="w-64">
           <input
             type="search"
             className="input"
@@ -115,7 +133,7 @@ export default function EmployeesPage() {
             onChange={setFilter('search')}
           />
         </FormField>
-        <FormField label="Role">
+        <FormField label="Role" className="w-40">
           <select className="input" value={filters.role} onChange={setFilter('role')}>
             <option value="">All roles</option>
             <option value="employee">Employee</option>
@@ -123,10 +141,17 @@ export default function EmployeesPage() {
             <option value="admin">Admin</option>
           </select>
         </FormField>
-        <FormField label="Department">
-          <input className="input" value={filters.department} onChange={setFilter('department')} />
+        <FormField label="Department" className="w-44">
+          <select className="input" value={filters.department} onChange={setFilter('department')}>
+            <option value="">All</option>
+            {departments.map((department) => (
+              <option key={department} value={department}>
+                {department}
+              </option>
+            ))}
+          </select>
         </FormField>
-        <FormField label="Status">
+        <FormField label="Status" className="w-36">
           <select className="input" value={filters.isActive} onChange={setFilter('isActive')}>
             <option value="">All</option>
             <option value="true">Active</option>
@@ -135,21 +160,66 @@ export default function EmployeesPage() {
         </FormField>
       </div>
 
-      <DataTable
-        caption="Employees"
-        columns={columns}
-        rows={list.data?.items ?? []}
-        meta={list.data?.meta}
-        onPageChange={setPage}
-        isLoading={list.isPending}
-        error={list.error}
-        onRetry={list.refetch}
-        emptyMessage="No employees match these filters."
-      />
+      <div className={`grid items-start gap-5 ${showAside ? 'lg:grid-cols-[1.4fr_1fr]' : ''}`}>
+        <DataTable
+          caption="Employees"
+          columns={columns}
+          rows={list.data?.items ?? []}
+          rowClass={(row) => (editingEmployee?._id === row._id ? 'bg-accent-soft' : '')}
+          meta={list.data?.meta}
+          onPageChange={setPage}
+          isLoading={list.isPending}
+          error={list.error}
+          onRetry={list.refetch}
+          emptyMessage="No employees match these filters."
+        />
 
-      {editing && (
-        <EmployeeFormDialog employee={editing.employee} onClose={() => setEditing(null)} />
-      )}
+        {showAside && (
+          <div className="space-y-4">
+            {editing && (
+              <EmployeePanel
+                key={editingEmployee?._id ?? 'new'}
+                employee={editingEmployee}
+                onClose={() => setEditing(null)}
+                extra={
+                  editingEmployee && (
+                    <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => setConfirming({ type: 'reset', employee: editingEmployee })}
+                      >
+                        Reset password
+                      </button>
+                      {editingEmployee._id !== user._id && (
+                        <button
+                          type="button"
+                          className={`btn ${editingEmployee.isActive ? 'btn-danger' : ''}`}
+                          onClick={() => setConfirming({ type: 'status', employee: editingEmployee })}
+                        >
+                          {editingEmployee.isActive ? 'Deactivate' : 'Reactivate'}
+                        </button>
+                      )}
+                    </div>
+                  )
+                }
+              />
+            )}
+            {temporary && (
+              <div className="card bg-sidebar" role="status">
+                <p className="font-semibold">Temporary password</p>
+                <p className="text-sm text-ink-muted">
+                  For {temporary.name}. Shown once after a reset. Copy it now.
+                </p>
+                <p className="my-2 font-mono break-all select-all">{temporary.password}</p>
+                <button type="button" className="text-sm text-ink-muted underline" onClick={() => setTemporary(null)}>
+                  Dismiss
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {confirming?.type === 'status' && (
         <ConfirmDialog
@@ -178,16 +248,6 @@ export default function EmployeesPage() {
         />
       )}
 
-      {temporary && (
-        <Modal title="Temporary password" onClose={() => setTemporary(null)}>
-          <p className="mb-2 text-sm">
-            Give this to {temporary.name}. It is shown only once and must be changed at next login.
-          </p>
-          <p className="rounded-md bg-surface-muted p-3 font-mono break-all select-all">
-            {temporary.password}
-          </p>
-        </Modal>
-      )}
     </section>
   );
 }

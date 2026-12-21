@@ -80,9 +80,9 @@ export default function AddEntryForm({ date, hours, onHoursChange, isOverCap }) 
     <form
       onSubmit={handleSubmit((values) => add.mutate(values))}
       noValidate
-      className="card grid items-start gap-3 sm:grid-cols-2"
+      className="mt-2 grid items-start gap-3 border-t border-line pt-5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_6.5rem_1.6fr_auto]"
     >
-      <h2 className="font-semibold sm:col-span-2">Add entry</h2>
+      <h3 className="sr-only">Add entry</h3>
       <FormField label="Project" error={errors.projectId?.message}>
         <select
           className="input"
@@ -130,11 +130,11 @@ export default function AddEntryForm({ date, hours, onHoursChange, isOverCap }) 
         />
       </FormField>
       {errors.root && (
-        <p role="alert" className="text-sm text-danger sm:col-span-2">
+        <p role="alert" className="text-sm text-danger sm:col-span-2 lg:col-span-5">
           {errors.root.message}
         </p>
       )}
-      <div className="sm:col-span-2">
+      <div className="sm:col-span-2 lg:col-span-1 lg:mt-[1.45rem]">
         <button type="submit" className="btn btn-primary" disabled={isOverCap || add.isPending}>
           {add.isPending ? 'Adding…' : 'Add entry'}
         </button>

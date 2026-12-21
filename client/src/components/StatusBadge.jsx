@@ -1,5 +1,5 @@
 const LABELS = { draft: 'Draft', submitted: 'Submitted', approved: 'Approved', rejected: 'Rejected' };
 
-export default function StatusBadge({ status }) {
-  return <span className={`badge badge-${status}`}>{LABELS[status]}</span>;
+export default function StatusBadge({ status, children }) {
+  return <span className={`badge badge-${status}`}>{children ?? LABELS[status]}</span>;
 }

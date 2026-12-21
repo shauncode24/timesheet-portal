@@ -8,7 +8,14 @@ function toneFor(minutes) {
   return minutes >= MIN_DAY_MINUTES ? 'bg-success' : 'bg-warning';
 }
 
-// 0 to 12 hours, with the 8 to 10 hour band marked.
+const MARKS = [
+  { minutes: 0, label: '0 h', className: '' },
+  { minutes: MIN_DAY_MINUTES, label: '8 h min', className: '-translate-x-1/2' },
+  { minutes: MAX_DAY_MINUTES, label: '10 h max', className: '-translate-x-1/2' },
+  { minutes: SCALE_MINUTES, label: '12 h', className: '-translate-x-full' },
+];
+
+// 0 to 12 hours, with the 8 to 10 hour band shaded.
 export default function DayProgressBar({ minutes }) {
   return (
     <div>
@@ -20,16 +27,29 @@ export default function DayProgressBar({ minutes }) {
         aria-valuenow={toHours(minutes)}
         className="relative h-3 overflow-hidden rounded-full bg-surface-muted"
       >
-        <div className={`h-full ${toneFor(minutes)}`} style={{ width: percent(minutes) }} />
         <div
-          className="absolute inset-y-0 border-x-2 border-ink-muted"
+          className="absolute inset-y-0 bg-success-soft"
           style={{
             left: percent(MIN_DAY_MINUTES),
             width: percent(MAX_DAY_MINUTES - MIN_DAY_MINUTES),
           }}
         />
+        <div
+          className={`absolute inset-y-0 left-0 rounded-full ${toneFor(minutes)}`}
+          style={{ width: percent(minutes) }}
+        />
       </div>
-      <p className="mt-1 text-xs text-ink-muted">Marked band: 8 to 10 hours</p>
+      <div className="relative mt-2 h-4 text-xs text-ink-muted" aria-hidden="true">
+        {MARKS.map((mark) => (
+          <span
+            key={mark.label}
+            className={`absolute whitespace-nowrap ${mark.className}`}
+            style={{ left: percent(mark.minutes) }}
+          >
+            {mark.label}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

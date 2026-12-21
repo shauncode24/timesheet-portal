@@ -47,5 +47,18 @@ export async function getCompliance({ from, to }, today = todayIn(env.ORG_TIMEZO
     return [{ employeeId: _id, name, employeeCode, department, missing, under }];
   });
 
-  return { from, to, rows };
+  return { from, to, activeEmployees: employees.length, rows };
 }
+
+const shortDate = (date) => date.slice(5);
+
+export const complianceCsv = (report) => [
+  ['Employee code', 'Name', 'Department', 'Missing days', 'Under 8 h days'],
+  ...report.rows.map((row) => [
+    row.employeeCode,
+    row.name,
+    row.department,
+    row.missing.map(shortDate).join(' '),
+    row.under.map((day) => `${shortDate(day.date)} (${day.hours} h)`).join(' '),
+  ]),
+];
