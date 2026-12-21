@@ -18,7 +18,7 @@ const forbidden = Object.keys(DAY_ACTIONS).flatMap((action) =>
     .map((status) => [action, status]),
 );
 
-describe('day state machine', () => {
+describe('day state machine (BR-11)', () => {
   it.each(ALLOWED)('allows %s from %s to %s', (action, from, to) => {
     expect(canApply(action, from)).toBe(true);
     expect(DAY_ACTIONS[action].to).toBe(to);

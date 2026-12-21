@@ -84,6 +84,7 @@ describe('approve and reject', () => {
   it('runs reject, edit, resubmit, approve end to end', async () => {
     const noComment = await review(manager, 'reject');
     expect(noComment.status).toBe(400);
+    // BR-12: the 5 to 500 character limits are tested in businessRules.test.js.
     expect((await review(manager, 'reject', { comment: 'no' })).status).toBe(400);
 
     const rejected = await review(manager, 'reject', { comment: 'Add a note please' });

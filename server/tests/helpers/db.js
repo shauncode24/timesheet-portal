@@ -4,7 +4,8 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 let server;
 
 export async function startTestDb() {
-  server = await MongoMemoryServer.create();
+  // The default 10 s is too short when the binary is slow to launch (virus scan, synced folder).
+  server = await MongoMemoryServer.create({ instance: { launchTimeout: 60000 } });
   await mongoose.connect(server.getUri());
 }
 

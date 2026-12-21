@@ -71,7 +71,7 @@ describe('ranges', () => {
 describe('getDayType', () => {
   const holidays = new Set(['2026-12-25', '2026-12-26']);
 
-  it('classifies working days, weekends and holidays', () => {
+  it('classifies working days, weekends and holidays (BR-05)', () => {
     expect(getDayType('2026-12-18', holidays)).toBe('working');
     expect(getDayType('2026-12-19', holidays)).toBe('weekend');
     expect(getDayType('2026-12-20', holidays)).toBe('weekend');

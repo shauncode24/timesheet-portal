@@ -40,7 +40,7 @@ describe('indexes', () => {
 describe('uniqueness and validation', () => {
   const user = { employeeCode: 'emp-001', name: 'Test User', passwordHash: 'hash' };
 
-  it('treats email case-insensitively and hides the password hash', async () => {
+  it('treats email case-insensitively and hides the password hash (BR-18)', async () => {
     const created = await User.create({ ...user, email: 'A@Example.com' });
 
     expect(created.toJSON()).not.toHaveProperty('passwordHash');

@@ -36,7 +36,7 @@ describe('login', () => {
     expect((await User.findById(user._id)).lastLoginAt).toBeDefined();
   });
 
-  it('gives the same answer for a wrong password, unknown email and inactive user', async () => {
+  it('gives the same answer for a wrong password, unknown email and inactive user (BR-14)', async () => {
     const user = await createUser();
     const inactive = await createUser({ isActive: false });
 
@@ -68,7 +68,7 @@ describe('tokens and roles', () => {
     }
   });
 
-  it('stops accepting the token of a deactivated user', async () => {
+  it('stops accepting the token of a deactivated user (BR-14)', async () => {
     const user = await createUser();
     const headers = bearer(user);
     await User.updateOne({ _id: user._id }, { isActive: false });
@@ -91,7 +91,7 @@ describe('tokens and roles', () => {
   });
 });
 
-describe('forced password change', () => {
+describe('forced password change (BR-19)', () => {
   const change = (user, currentPassword, newPassword) =>
     request(app)
       .post('/api/auth/change-password')

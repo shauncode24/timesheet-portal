@@ -87,6 +87,44 @@ cd server && npm test
 
 The tests use an in-memory MongoDB. The first run downloads a MongoDB binary, which can take several minutes. To use an installed one instead, set `MONGOMS_SYSTEM_BINARY` to the path of `mongod`.
 
+```bash
+cd server && npx jest --runInBand --coverage --coverageProvider=v8 --collectCoverageFrom='src/services/**/*.js' --collectCoverageFrom='src/utils/**/*.js'
+```
+
+Services and utils are at 98% and 100% line coverage. Every business rule BR-01 to BR-21 is named in a test title or comment, so `grep -rn "BR-12" server/tests` finds the test for a rule. `rbac.test.js` runs every route as an anonymous caller, an employee, a manager and an admin.
+
+### Reconcile
+
+The daily total on a day is a counter that enforces the 10-hour cap. `npm run reconcile` recomputes it from the entries and lists every day where they disagree (it exits with code 1 if any). `npm run reconcile -- --fix` repairs the totals. It only changes the counter, never an entry or a status.
+
+### Security
+
+helmet headers, a CORS allowlist (`CLIENT_ORIGIN`), a 100 kb body limit, `express-mongo-sanitize` plus Zod validation against NoSQL injection, bcrypt passwords, and a login limit of 10 attempts per 15 minutes per IP.
+
+## Manual QA checklist
+
+Driven in headless Chrome against the real API on a freshly seeded database. Last run: 59 of 63 automated checks passed; the four that did not are listed at the end and are not claimed as passing.
+
+| Area | Check | Result |
+|---|---|---|
+| Employee | Login, dashboard shows own counts, no manager or admin links | Pass |
+| Employee | Submit is disabled under 8 h, enabled at exactly 8 h, adding past 10 h is blocked | Pass |
+| Employee | Submit locks the day and offers Recall; my summary loads | Pass |
+| Employee | `/approvals` and `/admin/*` are refused | Pass |
+| Manager | Approvals queue lists submitted days; rejecting needs a comment | Pass |
+| Manager | Monthly grid, employee, project and compliance reports and dashboard load; admin pages refused | Pass |
+| Admin | Forced password change shows no sidebar; employees, projects, holidays, audit and dashboard load; audit shows the actions | Pass |
+| 360 px | All 13 pages: no sideways page scroll, every input labelled | Pass |
+| Network | A failed request shows an error with Retry, and Retry recovers the page | Pass |
+| Session | An invalid token redirects to the login page | Pass |
+| Keyboard | A focused control shows an outline | Pass |
+
+Not yet passing or not yet checked:
+
+- Opening a review from the queue, rejecting, resubmitting and approving was not completed in the browser run (the script could not open the review panel). The API behind it is covered by `approvals.test.js`. Repeat this by hand.
+- Tabbing from the week strip into the entry form was not verified: the script ran on a day that was already submitted, which has no form. Repeat this by hand.
+- Opening an exported CSV in a spreadsheet was not automated. Repeat this by hand.
+
 ## Known limitations
 
 - No leave management, payroll or notifications. Passwords are reset by an admin.
