@@ -76,6 +76,7 @@ export default function DayEditor({ day, onDirtyChange }) {
       ),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['timesheet'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       setDrafts({});
       setEditing(new Set());
     },
@@ -86,7 +87,10 @@ export default function DayEditor({ day, onDirtyChange }) {
     onSuccess: (result, entry) => {
       setDraft(entry._id)(undefined);
       setEditingOf(entry._id, false);
-      return queryClient.invalidateQueries({ queryKey: ['timesheet'] });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['timesheet'] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+      ]);
     },
     onSettled: () => setDeleting(null),
   });

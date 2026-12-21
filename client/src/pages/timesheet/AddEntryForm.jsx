@@ -70,6 +70,7 @@ export default function AddEntryForm({ date, hours, onHoursChange, isOverCap, on
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['timesheet'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       reset(EMPTY);
       onHoursChange('');
     },

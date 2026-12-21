@@ -49,7 +49,7 @@ async function expectedOwn(user) {
 
 describe('dashboard', () => {
   it('gives an employee only their own counts, matching the seed data', async () => {
-    const data = await getDashboard(employee, TODAY);
+    const data = await getDashboard(employee, TODAY, true);
     const expected = await expectedOwn(employee);
 
     expect(data.today).toMatchObject({ date: TODAY, status: 'draft', minutes: 0 });
@@ -93,7 +93,29 @@ describe('dashboard', () => {
       joinDate: TODAY,
     });
 
-    expect((await getDashboard(newcomer, TODAY)).missingDays).toBe(1);
+    expect((await getDashboard(newcomer, TODAY, true)).missingDays).toBe(1);
+  });
+
+  it('leaves today out of the missing days until the cut-off has passed', async () => {
+    const newcomer = await User.create({
+      employeeCode: 'NEW-2',
+      name: 'Early Bird',
+      email: 'earlybird@example.com',
+      passwordHash: 'x',
+      joinDate: addDays(TODAY, -1),
+    });
+
+    // 2026-06-17 is a Wednesday, so yesterday is a working day with no entry either way.
+    expect((await getDashboard(newcomer, TODAY, false)).missingDays).toBe(1);
+    expect((await getDashboard(newcomer, TODAY, true)).missingDays).toBe(2);
+    const sameDay = await User.create({
+      employeeCode: 'NEW-3',
+      name: 'Day One',
+      email: 'dayone@example.com',
+      passwordHash: 'x',
+      joinDate: TODAY,
+    });
+    expect((await getDashboard(sameDay, TODAY, false)).missingDays).toBe(0);
   });
 
   it('is served to a logged-in user only', async () => {

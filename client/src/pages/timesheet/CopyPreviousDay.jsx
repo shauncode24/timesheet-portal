@@ -12,7 +12,10 @@ export default function CopyPreviousDay({ date }) {
       if (copied > 0) {
         showToast(`Copied ${copied} from ${formatDate(from)}`, 'success');
       }
-      return queryClient.invalidateQueries({ queryKey: ['timesheet'] });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['timesheet'] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+      ]);
     },
   });
   const skipped = copy.data?.skipped ?? [];

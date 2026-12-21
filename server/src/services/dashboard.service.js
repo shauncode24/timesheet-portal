@@ -3,7 +3,7 @@ import { DayTimesheet } from '../models/DayTimesheet.js';
 import { Project } from '../models/Project.js';
 import { TimesheetEntry } from '../models/TimesheetEntry.js';
 import { User } from '../models/User.js';
-import { addDays, getDateRange, todayIn, weekStart } from '../utils/dateUtils.js';
+import { addDays, getDateRange, hourIn, todayIn, weekStart } from '../utils/dateUtils.js';
 import { DAY_STATUS } from '../utils/stateMachine.js';
 import { employeeFilter } from './approval.service.js';
 import { getDayTypeLookup } from './holiday.service.js';
@@ -11,10 +11,12 @@ import { sum, withHours } from './reportQuery.js';
 
 const MISSING_WINDOW_DAYS = 14;
 
-// Working days in the last 14, today included, with no entry. Same rule as compliance.
-async function countMissingDays(user, today) {
+// Working days in the last 14 with no entry. Today is left out until the end of the working
+// day, so nobody is nagged in the morning for time they have not yet had a chance to log.
+async function countMissingDays(user, today, includeToday) {
   const from = addDays(today, 1 - MISSING_WINDOW_DAYS);
-  const dates = getDateRange(user.joinDate > from ? user.joinDate : from, today);
+  const last = includeToday ? today : addDays(today, -1);
+  const dates = getDateRange(user.joinDate > from ? user.joinDate : from, last);
   const [dayTypeOf, logged] = await Promise.all([
     getDayTypeLookup(dates),
     TimesheetEntry.distinct('workDate', { employeeId: user._id, workDate: { $in: dates } }),
@@ -23,14 +25,14 @@ async function countMissingDays(user, today) {
   return dates.filter((date) => dayTypeOf(date) === 'working' && !loggedDates.has(date)).length;
 }
 
-async function getOwnCounts(user, today) {
+async function getOwnCounts(user, today, includeToday) {
   const from = weekStart(today);
   const [week, missingDays, rejectedDays] = await Promise.all([
     DayTimesheet.find(
       { employeeId: user._id, workDate: { $gte: from, $lte: addDays(from, 6) } },
       'workDate totalMinutes status',
     ).lean(),
-    countMissingDays(user, today),
+    countMissingDays(user, today, includeToday),
     DayTimesheet.countDocuments({ employeeId: user._id, status: DAY_STATUS.REJECTED }),
   ]);
   const todayRecord = week.find((day) => day.workDate === today);
@@ -48,8 +50,12 @@ async function getOwnCounts(user, today) {
 }
 
 // FR 4.9: each role adds to the counts of the one before.
-export async function getDashboard(user, today = todayIn(env.ORG_TIMEZONE)) {
-  const counts = await getOwnCounts(user, today);
+export async function getDashboard(
+  user,
+  today = todayIn(env.ORG_TIMEZONE),
+  includeToday = hourIn(env.ORG_TIMEZONE) >= env.MISSING_REMINDER_HOUR,
+) {
+  const counts = await getOwnCounts(user, today, includeToday);
   if (user.role === 'employee') return counts;
 
   counts.awaitingApproval = await DayTimesheet.countDocuments({

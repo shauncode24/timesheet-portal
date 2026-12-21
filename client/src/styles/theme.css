@@ -145,3 +145,15 @@
   .flag-weekend { background-color: var(--color-neutral-soft); }
   .flag-future { background-color: var(--color-surface); color: var(--color-ink-muted); }
 }
+/* The missing-timesheet banner opens from zero height so the page does not jump. */
+.banner-enter {
+  display: grid;
+  animation: banner-enter 0.25s ease-out;
+}
+@keyframes banner-enter {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to { grid-template-rows: 1fr; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .banner-enter { animation: none; }
+}

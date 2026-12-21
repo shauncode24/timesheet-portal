@@ -3,6 +3,7 @@ import {
   getDateRange,
   getDayType,
   getMonthDates,
+  hourIn,
   isFutureDate,
   isTooOld,
   isValidDate,
@@ -39,6 +40,14 @@ describe('todayIn', () => {
     const now = new Date('2026-12-19T20:00:00Z');
 
     expect(todayIn('Asia/Kolkata', now)).toBe('2026-12-20');
+  });
+});
+
+describe('hourIn', () => {
+  it('reads the clock in the organisation timezone, with midnight as 0', () => {
+    // 12:30 UTC is 18:00 in Asia/Kolkata; 18:30 UTC is 00:00 the next day.
+    expect(hourIn('Asia/Kolkata', new Date('2026-12-19T12:30:00Z'))).toBe(18);
+    expect(hourIn('Asia/Kolkata', new Date('2026-12-19T18:30:00Z'))).toBe(0);
   });
 });
 

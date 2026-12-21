@@ -22,6 +22,7 @@ function AddHolidayForm({ onAdded }) {
     onSuccess: (holiday) => {
       queryClient.invalidateQueries({ queryKey: ['holidays'] });
       queryClient.invalidateQueries({ queryKey: ['timesheet'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       showToast('Holiday added', 'success');
       reset();
       onAdded(Number(holiday.date.slice(0, 4)));
@@ -68,6 +69,7 @@ export default function HolidaysPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['holidays'] });
       queryClient.invalidateQueries({ queryKey: ['timesheet'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       showToast('Holiday deleted', 'success');
     },
     onSettled: () => setDeleting(null),

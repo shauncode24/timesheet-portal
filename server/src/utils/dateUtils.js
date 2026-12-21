@@ -28,6 +28,14 @@ export function todayIn(timeZone, now = new Date()) {
   }).format(now);
 }
 
+// The hour of day (0-23) on the clock in the given timezone.
+export function hourIn(timeZone, now = new Date()) {
+  const hour = new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', hour: '2-digit' })
+    .formatToParts(now)
+    .find((part) => part.type === 'hour').value;
+  return Number(hour);
+}
+
 // The instant at which this date begins in the given timezone, for filtering timestamps.
 export function startOfDay(date, timeZone) {
   const guess = toUtc(date);

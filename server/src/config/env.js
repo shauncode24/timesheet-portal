@@ -13,6 +13,8 @@ const schema = z.object({
     .transform((value) => value.split(',').map((origin) => origin.trim())),
   BACKDATE_LIMIT_DAYS: z.coerce.number().int().min(0).default(14),
   ORG_TIMEZONE: z.string().default('Asia/Kolkata'),
+  // Today only counts as a missing day from this hour (org time) onwards.
+  MISSING_REMINDER_HOUR: z.coerce.number().int().min(0).max(23).default(18),
 });
 
 const result = schema.safeParse(process.env);
