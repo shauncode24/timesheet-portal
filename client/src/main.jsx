@@ -1,11 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import QueryProvider from './context/QueryProvider.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
-import AppRoutes from './routes/AppRoutes.jsx';
+import { RouterProvider } from 'react-router';
+import { router } from './routes/AppRoutes.jsx';
 import './styles/theme.css';
 
 createRoot(document.getElementById('root')).render(
@@ -14,9 +14,7 @@ createRoot(document.getElementById('root')).render(
       <ToastProvider>
         <QueryProvider>
           <AuthProvider>
-            <BrowserRouter>
-              <AppRoutes />
-            </BrowserRouter>
+            <RouterProvider router={router} />
           </AuthProvider>
         </QueryProvider>
       </ToastProvider>

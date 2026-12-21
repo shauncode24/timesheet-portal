@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
+import { useEffect } from 'react';
 import { fetchProjects, fetchTasks } from '../../api/projects.js';
 import { createEntry } from '../../api/timesheets.js';
 import FormField from '../../components/FormField.jsx';
@@ -30,7 +31,7 @@ function showError(error, setError) {
   applyServerErrors({ message: error.message, details }, setError, FIELDS);
 }
 
-export default function AddEntryForm({ date, hours, onHoursChange, isOverCap }) {
+export default function AddEntryForm({ date, hours, onHoursChange, isOverCap, onDirtyChange }) {
   const queryClient = useQueryClient();
   const {
     register,
@@ -39,9 +40,14 @@ export default function AddEntryForm({ date, hours, onHoursChange, isOverCap }) 
     setError,
     setValue,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm({ defaultValues: { ...EMPTY, hours } });
   const projectId = useWatch({ control, name: 'projectId' });
+
+  useEffect(() => {
+    onDirtyChange(isDirty);
+  }, [isDirty, onDirtyChange]);
+  useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
 
   const projects = useQuery({
     queryKey: ['projects', 'loggable'],

@@ -4,6 +4,7 @@ export default function ConfirmDialog({
   title,
   message,
   confirmLabel,
+  cancelLabel = 'Cancel',
   isDanger,
   isBusy,
   onConfirm,
@@ -14,7 +15,7 @@ export default function ConfirmDialog({
       <p className="mb-4 text-sm">{message}</p>
       <div className="flex justify-end gap-2">
         <button type="button" className="btn" onClick={onCancel}>
-          Cancel
+          {cancelLabel}
         </button>
         <button
           type="button"

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { deleteEntry, updateEntry } from '../../api/timesheets.js';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import DayProgressBar from '../../components/DayProgressBar.jsx';
@@ -15,11 +15,12 @@ import ReviewNotice from './ReviewNotice.jsx';
 const EDITABLE = ['draft', 'rejected'];
 const fixed = (minutes) => toHours(minutes).toFixed(2);
 
-export default function DayEditor({ day }) {
+export default function DayEditor({ day, onDirtyChange }) {
   const queryClient = useQueryClient();
   const [drafts, setDrafts] = useState({}); // unsaved { hours, note } by entry id
   const [editing, setEditing] = useState(() => new Set());
   const [newHours, setNewHours] = useState('');
+  const [newEntryDirty, setNewEntryDirty] = useState(false);
   const [deleting, setDeleting] = useState(null);
 
   const editable = EDITABLE.includes(day.status);
@@ -30,7 +31,20 @@ export default function DayEditor({ day }) {
   const isOverCap = liveTotal > MAX_DAY_MINUTES;
   const needsMinimum = day.dayType === 'working' && liveTotal < MIN_DAY_MINUTES;
 
-  const dirty = day.entries.filter((entry) => drafts[entry._id]);
+  const dirty = day.entries.filter((entry) => {
+    const draft = drafts[entry._id];
+    if (!draft) return false;
+    const hours = draft.hours === undefined ? entry.minutes : parseHours(draft.hours);
+    const note = draft.note ?? entry.note ?? '';
+    return hours !== entry.minutes || hours === null || note !== (entry.note ?? '');
+  });
+  const hasUnsavedChanges = newEntryDirty || dirty.length > 0;
+
+  useEffect(() => {
+    onDirtyChange(hasUnsavedChanges);
+  }, [hasUnsavedChanges, onDirtyChange]);
+  // Edits go with the editor, so leaving it (a day that fails to load) must not keep the warning.
+  useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
   const canSave =
     dirty.length > 0 && !isOverCap && dirty.every((entry) => parseHours(hoursOf(entry)) !== null);
 
@@ -149,6 +163,7 @@ export default function DayEditor({ day }) {
                 hours={newHours}
                 onHoursChange={setNewHours}
                 isOverCap={isOverCap}
+                onDirtyChange={setNewEntryDirty}
               />
               <CopyPreviousDay date={day.workDate} />
             </>
@@ -175,7 +190,7 @@ export default function DayEditor({ day }) {
         <DayProgressBar minutes={liveTotal} />
         <DayActions
           day={day}
-          hasUnsaved={newHours !== '' || dirty.length > 0}
+          hasUnsaved={hasUnsavedChanges}
           canSave={canSave}
           isSaving={save.isPending}
           onSave={() => save.mutate()}
