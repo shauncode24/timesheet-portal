@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { fetchDay, fetchWeek } from '../../api/timesheets.js';
+import PageHeader from '../../components/PageHeader.jsx';
 import { ErrorState, Loading } from '../../components/PageState.jsx';
 import WeekStrip from '../../components/WeekStrip.jsx';
 import { addDays, isDateString, today, weekStart } from '../../utils/dates.js';
@@ -21,9 +22,7 @@ export default function TimesheetPage() {
 
   return (
     <section className="max-w-3xl space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold">My timesheet</h1>
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader title="My timesheet">
           <button type="button" className="btn" onClick={() => select(addDays(date, -7))}>
             Previous week
           </button>
@@ -39,8 +38,7 @@ export default function TimesheetPage() {
               onChange={(event) => select(event.target.value)}
             />
           </label>
-        </div>
-      </div>
+      </PageHeader>
 
       {week.isPending && <Loading label="Loading week…" />}
       {week.error && <ErrorState error={week.error} onRetry={week.refetch} />}

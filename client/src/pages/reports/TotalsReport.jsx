@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { fetchReport } from '../../api/reports.js';
+import PageHeader from '../../components/PageHeader.jsx';
 import CsvExportButton from '../../components/CsvExportButton.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import DateRangePicker from '../../components/DateRangePicker.jsx';
@@ -60,15 +61,14 @@ export default function TotalsReport({ title, path, columns, rowKey, detailTitle
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">{title}</h1>
+      <PageHeader title={title}>
         <CsvExportButton
           path={path}
           filters={filters}
           filename={`${path}_${range.from}_${range.to}.csv`}
           disabled={!valid || !report.data?.rows.length}
         />
-      </div>
+      </PageHeader>
 
       <div className="card space-y-3">
         <DateRangePicker value={range} onChange={setRange} />

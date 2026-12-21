@@ -37,16 +37,8 @@ function Pagination({ meta, onPageChange }) {
  * sorted; sorting applies to the rows of the current page.
  */
 export default function DataTable({
-  caption,
-  columns,
-  rows,
-  rowKey = (row) => row._id,
-  isLoading,
-  error,
-  onRetry,
-  emptyMessage,
-  meta,
-  onPageChange,
+  caption, columns, rows, rowKey = (row) => row._id, rowClass,
+  isLoading, error, onRetry, emptyMessage, meta, onPageChange,
 }) {
   const [sort, setSort] = useState(null);
 
@@ -100,7 +92,7 @@ export default function DataTable({
             </thead>
             <tbody>
               {sorted.map((row) => (
-                <tr key={rowKey(row)} className="border-b border-line last:border-b-0">
+                <tr key={rowKey(row)} className={`border-b border-line last:border-b-0 ${rowClass?.(row) ?? ''}`}>
                   {columns.map((column) => (
                     <td key={column.key} className="px-3 py-2 align-top">
                       {column.render ? column.render(row) : (row[column.key] ?? '—')}

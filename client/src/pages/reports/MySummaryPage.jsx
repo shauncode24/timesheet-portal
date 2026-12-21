@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { fetchReport } from '../../api/reports.js';
+import PageHeader from '../../components/PageHeader.jsx';
 import CsvExportButton from '../../components/CsvExportButton.jsx';
 import DateRangePicker from '../../components/DateRangePicker.jsx';
 import { EmptyState, ErrorState, Loading } from '../../components/PageState.jsx';
@@ -70,15 +71,14 @@ export default function MySummaryPage() {
 
   return (
     <section className="max-w-3xl space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">My summary</h1>
+      <PageHeader title="My summary">
         <CsvExportButton
           path="me/summary"
           filters={filters}
           filename={`my-summary_${range.from}_${range.to}.csv`}
           disabled={!valid || !report.data?.byProject.length}
         />
-      </div>
+      </PageHeader>
 
       <div className="card space-y-3">
         <DateRangePicker value={range} onChange={setRange} />

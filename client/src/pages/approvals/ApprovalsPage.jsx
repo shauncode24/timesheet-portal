@@ -4,14 +4,22 @@ import { fetchApprovals } from '../../api/approvals.js';
 import { fetchAllEmployees } from '../../api/employees.js';
 import DataTable from '../../components/DataTable.jsx';
 import FormField from '../../components/FormField.jsx';
+import PageHeader from '../../components/PageHeader.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
-import { formatDate } from '../../utils/dates.js';
-import { toHours } from '../../utils/hours.js';
+import { ORG_TIMEZONE, formatDate } from '../../utils/dates.js';
 import BulkApproveBar from './BulkApproveBar.jsx';
 import ReviewDrawer from './ReviewDrawer.jsx';
 
 const DEFAULT_FILTERS = { status: 'submitted', employeeId: '', from: '', to: '' };
+
+const submittedAt = (value) =>
+  new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+    hour12: false, timeZone: ORG_TIMEZONE,
+  })
+    .format(new Date(value))
+    .replace(/^(\w+) (\d+ \w+)/, '$1 $2,');
 
 export default function ApprovalsPage() {
   const { user } = useAuth();
@@ -25,22 +33,17 @@ export default function ApprovalsPage() {
     queryFn: () => fetchApprovals({ ...filters, page }),
     placeholderData: keepPreviousData,
   });
-  const employees = useQuery({
-    queryKey: ['employees', 'all'],
-    queryFn: () => fetchAllEmployees({}),
-  });
-  // Only people whose days this user may review.
+  const employees = useQuery({ queryKey: ['employees', 'all'], queryFn: () => fetchAllEmployees({}) });
   const reviewable = (employees.data ?? []).filter(
     (employee) =>
       employee._id !== user._id && (user.role === 'admin' || employee.managerId === user._id),
   );
 
   const clearChecked = () => setChecked(new Set());
-
-  // A selection only ever covers rows that are on screen.
   const setFilter = (name) => (event) => {
     setFilters((current) => ({ ...current, [name]: event.target.value }));
     setPage(1);
+    setOpen(null);
     clearChecked();
   };
   const changePage = (next) => {
@@ -52,7 +55,6 @@ export default function ApprovalsPage() {
   const canBulkApprove = filters.status === 'submitted';
   const selected = rows.filter((row) => checked.has(row._id));
   const allChecked = rows.length > 0 && selected.length === rows.length;
-
   const toggle = (id) =>
     setChecked((current) => {
       const next = new Set(current);
@@ -86,24 +88,32 @@ export default function ApprovalsPage() {
       key: 'employee',
       label: 'Employee',
       sortValue: (row) => row.employee.name,
-      render: (row) => `${row.employee.name} (${row.employee.employeeCode})`,
+      render: (row) => (
+        <span className="text-xs font-semibold tracking-[0.08em] text-heading uppercase">
+          {row.employee.name}
+        </span>
+      ),
     },
-    {
-      key: 'workDate',
-      label: 'Date',
-      sortValue: (row) => row.workDate,
-      render: (row) => formatDate(row.workDate),
-    },
+    { key: 'workDate', label: 'Date', sortValue: (row) => row.workDate, render: (row) => formatDate(row.workDate) },
     {
       key: 'totalMinutes',
-      label: 'Hours',
+      label: 'Total (h)',
       sortValue: (row) => row.totalMinutes,
-      render: (row) => toHours(row.totalMinutes),
+      render: (row) => <strong className="tabular-nums">{(row.totalMinutes / 60).toFixed(2)}</strong>,
     },
-    { key: 'status', label: 'Status', render: (row) => <StatusBadge status={row.status} /> },
+    {
+      key: 'submittedAt',
+      label: 'Submitted',
+      render: (row) =>
+        filters.status === 'submitted' && row.submittedAt ? (
+          <span className="text-ink-muted">{submittedAt(row.submittedAt)}</span>
+        ) : (
+          <StatusBadge status={row.status} />
+        ),
+    },
     {
       key: 'actions',
-      label: 'Actions',
+      label: '',
       render: (row) => (
         <button
           type="button"
@@ -118,10 +128,13 @@ export default function ApprovalsPage() {
   ];
 
   return (
-    <section className="space-y-4">
-      <h1 className="text-lg font-semibold">Approvals</h1>
-
-      <div className="card grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <section>
+      <PageHeader
+        title="Approvals"
+        subtitle={
+          user.role === 'admin' ? 'Submitted days from all employees' : 'Submitted days from your direct reports'
+        }
+      >
         <FormField label="Status">
           <select className="input" value={filters.status} onChange={setFilter('status')}>
             <option value="submitted">Submitted</option>
@@ -132,11 +145,9 @@ export default function ApprovalsPage() {
         </FormField>
         <FormField label="Employee" error={employees.error?.message}>
           <select className="input" value={filters.employeeId} onChange={setFilter('employeeId')}>
-            <option value="">All</option>
+            <option value="">All employees</option>
             {reviewable.map((employee) => (
-              <option key={employee._id} value={employee._id}>
-                {employee.name}
-              </option>
+              <option key={employee._id} value={employee._id}>{employee.name}</option>
             ))}
           </select>
         </FormField>
@@ -146,23 +157,26 @@ export default function ApprovalsPage() {
         <FormField label="To">
           <input type="date" className="input" value={filters.to} onChange={setFilter('to')} />
         </FormField>
+      </PageHeader>
+
+      <div className={`grid items-start gap-5 ${open ? 'lg:grid-cols-[1.15fr_1fr]' : ''}`}>
+        <div className="space-y-3">
+          {canBulkApprove && <BulkApproveBar selected={selected} onDone={clearChecked} />}
+          <DataTable
+            caption="Days for review"
+            columns={columns}
+            rows={rows}
+            rowClass={(row) => (open?._id === row._id ? 'bg-accent-soft' : '')}
+            meta={list.data?.meta}
+            onPageChange={changePage}
+            isLoading={list.isPending}
+            error={list.error}
+            onRetry={list.refetch}
+            emptyMessage="No days match these filters."
+          />
+        </div>
+        {open && <ReviewDrawer key={open._id} item={open} onClose={() => setOpen(null)} />}
       </div>
-
-      {canBulkApprove && <BulkApproveBar selected={selected} onDone={clearChecked} />}
-
-      <DataTable
-        caption="Days for review"
-        columns={columns}
-        rows={rows}
-        meta={list.data?.meta}
-        onPageChange={changePage}
-        isLoading={list.isPending}
-        error={list.error}
-        onRetry={list.refetch}
-        emptyMessage="No days match these filters."
-      />
-
-      {open && <ReviewDrawer item={open} onClose={() => setOpen(null)} />}
     </section>
   );
 }

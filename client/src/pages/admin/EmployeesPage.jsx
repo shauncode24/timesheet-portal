@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { fetchEmployees, resetEmployeePassword, setEmployeeStatus } from '../../api/employees.js';
+import PageHeader from '../../components/PageHeader.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import FormField from '../../components/FormField.jsx';
@@ -98,12 +99,11 @@ export default function EmployeesPage() {
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">Employees</h1>
+      <PageHeader title="Employees">
         <button type="button" className="btn btn-primary" onClick={() => setEditing({})}>
           New employee
         </button>
-      </div>
+      </PageHeader>
 
       <div className="card grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <FormField label="Search">

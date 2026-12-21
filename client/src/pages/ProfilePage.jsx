@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import PageHeader from '../components/PageHeader.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 
 const FIELDS = [
@@ -15,8 +16,9 @@ export default function ProfilePage() {
   const { user } = useAuth();
 
   return (
-    <section className="card max-w-md">
-      <h1 className="mb-3 text-lg font-semibold">My profile</h1>
+    <section className="max-w-md">
+      <PageHeader title="My profile" />
+      <div className="card">
       <dl className="mb-4 space-y-2 text-sm">
         {FIELDS.map(([label, key]) => (
           <div key={key} className="flex justify-between gap-4">
@@ -28,6 +30,7 @@ export default function ProfilePage() {
       <Link to="/change-password" className="text-accent underline">
         Change password
       </Link>
+      </div>
     </section>
   );
 }

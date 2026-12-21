@@ -1,48 +1,62 @@
-import { NavLink, Outlet } from 'react-router';
+import { Fragment } from 'react';
+import { Link, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../hooks/useAuth.js';
 import { NAV_ITEMS } from '../routes/navigation.js';
 
 const linkClass = ({ isActive }) =>
-  `block rounded-md px-3 py-2 text-sm ${
-    isActive ? 'bg-accent text-accent-contrast' : 'text-ink-muted hover:bg-surface-muted'
+  `block rounded-md px-3 py-2.5 text-[15px] ${
+    isActive ? 'bg-surface-muted font-semibold text-accent' : 'text-ink-muted hover:bg-surface-muted'
   }`;
+
+const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
   // While a password change is forced, every other link would only redirect back.
   const items = user.mustChangePassword
     ? []
-    : NAV_ITEMS.filter((item) => item.roles.includes(user.role));
+    : NAV_ITEMS.filter((item) => !item.hidden && item.roles.includes(user.role));
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3">
-        <p className="font-semibold">TimeSheet Portal</p>
-        <div className="flex min-w-0 items-center gap-3">
-          <p className="truncate text-sm text-ink-muted">
-            {user.name} ({user.role})
-          </p>
-          <button type="button" className="btn shrink-0" onClick={logout}>
-            Log out
-          </button>
-        </div>
-      </header>
-      <div className="flex flex-1 flex-col md:flex-row">
-        <nav aria-label="Main" className="border-b border-line bg-surface p-2 md:w-52 md:border-r md:border-b-0">
+    <div className="flex min-h-screen flex-col md:flex-row">
+      <aside className="flex flex-col border-b border-line bg-sidebar px-3 py-6 md:sticky md:top-0 md:h-screen md:w-[12.25rem] md:shrink-0 md:border-r md:border-b-0">
+        <p className="font-serif px-3 text-[1.45rem] leading-[1.1] font-semibold text-accent">
+          TimeSheet
+          <br />
+          Portal
+        </p>
+        <nav aria-label="Main" className="mt-8 flex-1 overflow-y-auto">
           <ul className="flex flex-wrap gap-1 md:flex-col">
-            {items.map((item) => (
-              <li key={item.to}>
-                <NavLink to={item.to} className={linkClass}>
-                  {item.label}
-                </NavLink>
-              </li>
+            {items.map((item, index) => (
+              <Fragment key={item.to}>
+                {item.section && item.section !== items[index - 1]?.section && (
+                  <li className="nav-section w-full">{item.section}</li>
+                )}
+                <li>
+                  <NavLink to={item.to} className={linkClass}>
+                    {item.label}
+                  </NavLink>
+                </li>
+              </Fragment>
             ))}
           </ul>
         </nav>
-        <main className="min-w-0 flex-1 p-4 md:p-6">
-          <Outlet />
-        </main>
-      </div>
+        <div className="mt-4 border-t border-line px-3 pt-4 text-sm">
+          <Link to="/profile" className="block">
+            <p className="font-semibold">{user.name}</p>
+            <p className="text-ink-muted">
+              {capitalise(user.role)}
+              {user.department && ` · ${user.department}`}
+            </p>
+          </Link>
+          <button type="button" className="mt-2 text-xs text-ink-muted underline" onClick={logout}>
+            Log out
+          </button>
+        </div>
+      </aside>
+      <main className="min-w-0 flex-1 p-6 md:px-9 md:py-8">
+        <Outlet />
+      </main>
     </div>
   );
 }

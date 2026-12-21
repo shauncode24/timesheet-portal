@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { fetchAuditLogs } from '../../api/audit.js';
 import { fetchAllEmployees } from '../../api/employees.js';
+import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import FormField from '../../components/FormField.jsx';
 import Modal from '../../components/Modal.jsx';
@@ -80,7 +81,7 @@ export default function AuditPage() {
 
   return (
     <section className="space-y-4">
-      <h1 className="text-lg font-semibold">Audit log</h1>
+      <PageHeader title="Audit log" />
 
       <div className="card grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <FormField label="Action">

@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { fetchProjects, updateProject } from '../../api/projects.js';
+import PageHeader from '../../components/PageHeader.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import FormField from '../../components/FormField.jsx';
@@ -75,12 +76,11 @@ export default function ProjectsPage() {
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">Projects</h1>
+      <PageHeader title="Projects">
         <button type="button" className="btn btn-primary" onClick={() => setDialog({ type: 'edit' })}>
           New project
         </button>
-      </div>
+      </PageHeader>
 
       <div className="card grid gap-3 sm:grid-cols-2">
         <FormField label="Search">

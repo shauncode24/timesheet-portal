@@ -5,7 +5,7 @@ const percent = (minutes) => `${(Math.min(minutes, SCALE_MINUTES) / SCALE_MINUTE
 
 function toneFor(minutes) {
   if (minutes > MAX_DAY_MINUTES) return 'bg-danger';
-  return minutes >= MIN_DAY_MINUTES ? 'bg-success' : 'bg-accent';
+  return minutes >= MIN_DAY_MINUTES ? 'bg-success' : 'bg-warning';
 }
 
 // 0 to 12 hours, with the 8 to 10 hour band marked.

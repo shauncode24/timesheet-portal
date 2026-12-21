@@ -23,7 +23,7 @@ function Cell({ cell }) {
 
   return (
     <td
-      className={`border border-line px-1 py-1 text-center ${flag ? `flag-${cell.flag}` : ''}`}
+      className={`rounded-md border border-line px-1 py-1 text-center ${flag ? `flag-${cell.flag}` : ''}`}
       title={description}
     >
       <span className="block min-h-4">{hours}</span>
@@ -87,7 +87,7 @@ export default function MonthlyGrid({ grid }) {
               {row.cells.map((cell) => (
                 <Cell key={cell.date} cell={cell} />
               ))}
-              <td className="border border-line px-2 text-right font-semibold">{row.hours}</td>
+              <td className="rounded-md border border-line px-2 text-right font-semibold">{row.hours}</td>
             </tr>
           ))}
         </tbody>
@@ -97,11 +97,11 @@ export default function MonthlyGrid({ grid }) {
               Total
             </th>
             {grid.columnTotals.map((column) => (
-              <td key={column.date} className="border border-line px-1 py-1 text-center">
+              <td key={column.date} className="rounded-md border border-line px-1 py-1 text-center">
                 {column.hours || ''}
               </td>
             ))}
-            <td className="border border-line px-2 text-right">{grid.totals.hours}</td>
+            <td className="rounded-md border border-line px-2 text-right">{grid.totals.hours}</td>
           </tr>
         </tfoot>
       </table>

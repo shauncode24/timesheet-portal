@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { fetchAllEmployees } from '../../api/employees.js';
 import { fetchProjects } from '../../api/projects.js';
 import { fetchReport } from '../../api/reports.js';
+import PageHeader from '../../components/PageHeader.jsx';
 import CsvExportButton from '../../components/CsvExportButton.jsx';
 import FormField from '../../components/FormField.jsx';
 import MonthlyGrid, { GridLegend } from '../../components/MonthlyGrid.jsx';
@@ -39,15 +40,14 @@ export default function MonthlyPage() {
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">Monthly grid</h1>
+      <PageHeader title="Monthly grid">
         <CsvExportButton
           path="monthly"
           filters={query}
           filename={`monthly_${query.month}.csv`}
           disabled={!report.data?.rows.length}
         />
-      </div>
+      </PageHeader>
 
       <div className="card grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <MonthPicker value={filters.month} onChange={set('month')} />

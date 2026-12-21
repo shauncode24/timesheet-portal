@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { changePassword } from '../api/auth.js';
 import FormField from '../components/FormField.jsx';
@@ -7,17 +7,18 @@ import { useToast } from '../hooks/useToast.js';
 import { applyServerErrors } from '../utils/formErrors.js';
 import { passwordRules } from '../utils/validation.js';
 
+const CHECKS = [
+  ['At least 8 characters', (v) => v.length >= 8],
+  ['At least one letter', (v) => /[A-Za-z]/.test(v)],
+  ['At least one digit', (v) => /\d/.test(v)],
+];
+
 export default function ChangePasswordPage() {
   const { user, setUser } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
-  const {
-    register,
-    handleSubmit,
-    setError,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm();
+  const { register, handleSubmit, setError, reset, control, formState: { errors, isSubmitting } } = useForm();
+  const typed = useWatch({ control, name: 'newPassword' }) ?? '';
 
   const onSubmit = async ({ currentPassword, newPassword }) => {
     try {
@@ -33,55 +34,42 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="card max-w-sm space-y-4">
-      <h1 className="text-lg font-semibold">Change password</h1>
+    <div className="mx-auto mt-10 w-full max-w-[34rem] space-y-4">
       {user.mustChangePassword && (
-        <p className="text-sm text-warning">Set a new password before you continue.</p>
-      )}
-
-      <FormField label="Current password" error={errors.currentPassword?.message}>
-        <input
-          type="password"
-          autoComplete="current-password"
-          className="input"
-          {...register('currentPassword', { required: 'Required' })}
-        />
-      </FormField>
-
-      <FormField
-        label="New password"
-        hint="At least 8 characters, with a letter and a digit"
-        error={errors.newPassword?.message}
-      >
-        <input
-          type="password"
-          autoComplete="new-password"
-          className="input"
-          {...register('newPassword', passwordRules)}
-        />
-      </FormField>
-
-      <FormField label="Confirm new password" error={errors.confirmPassword?.message}>
-        <input
-          type="password"
-          autoComplete="new-password"
-          className="input"
-          {...register('confirmPassword', {
-            required: 'Required',
-            validate: (value, values) => value === values.newPassword || 'Passwords do not match',
-          })}
-        />
-      </FormField>
-
-      {errors.root && (
-        <p role="alert" className="text-sm text-danger">
-          {errors.root.message}
+        <p className="rounded-lg border border-accent-soft bg-accent-soft px-5 py-4">
+          You must set a new password before using the portal.
         </p>
       )}
-
-      <button type="submit" disabled={isSubmitting} className="btn btn-primary">
-        {isSubmitting ? 'Saving…' : 'Change password'}
-      </button>
-    </form>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="card space-y-4 p-8">
+        <h1 className="text-2xl font-semibold">Choose a new password</h1>
+        <FormField label={user.mustChangePassword ? 'Current (temporary) password' : 'Current password'}
+          error={errors.currentPassword?.message}>
+          <input type="password" autoComplete="current-password" className="input"
+            {...register('currentPassword', { required: 'Required' })} />
+        </FormField>
+        <FormField label="New password" error={errors.newPassword?.message}>
+          <input type="password" autoComplete="new-password" className="input"
+            {...register('newPassword', passwordRules)} />
+        </FormField>
+        <FormField label="Confirm new password" error={errors.confirmPassword?.message}>
+          <input type="password" autoComplete="new-password" className="input"
+            {...register('confirmPassword', {
+              required: 'Required',
+              validate: (value, values) => value === values.newPassword || 'Passwords do not match',
+            })} />
+        </FormField>
+        <ul className="text-sm" aria-label="Password rules">
+          {CHECKS.map(([label, test]) => (
+            <li key={label} className={typed && !test(typed) ? 'text-danger' : ''}>
+              {test(typed) ? '✓' : '✗'} {label}
+            </li>
+          ))}
+        </ul>
+        {errors.root && <p role="alert" className="alert-box">{errors.root.message}</p>}
+        <button type="submit" disabled={isSubmitting} className="btn btn-primary w-full">
+          {isSubmitting ? 'Saving…' : 'Update password'}
+        </button>
+      </form>
+    </div>
   );
 }

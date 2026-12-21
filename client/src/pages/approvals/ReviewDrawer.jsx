@@ -1,67 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { fetchReviewDay, reviewDay } from '../../api/approvals.js';
-import FormField from '../../components/FormField.jsx';
-import Modal from '../../components/Modal.jsx';
 import { EmptyState, ErrorState, Loading } from '../../components/PageState.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useToast } from '../../hooks/useToast.js';
 import { formatDate } from '../../utils/dates.js';
-import { applyServerErrors } from '../../utils/formErrors.js';
 import { toHours } from '../../utils/hours.js';
 
-const REASON_FORMS = {
-  reject: { field: 'comment', label: 'Why is it rejected?', button: 'Reject day' },
-  reopen: { field: 'reason', label: 'Why is it reopened?', button: 'Reopen day' },
-};
-
-// BR-12: 5 to 500 characters.
-const reasonRules = {
-  validate: (value) => {
-    const { length } = value.trim();
-    return (length >= 5 && length <= 500) || 'Write 5 to 500 characters';
-  },
-};
-
-function ReasonForm({ action, isBusy, onSubmit, onCancel }) {
-  const { field, label, button } = REASON_FORMS[action];
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm({ defaultValues: { [field]: '' } });
-
-  return (
-    <form
-      noValidate
-      onSubmit={handleSubmit((values) =>
-        onSubmit(values, (error) => applyServerErrors(error, setError, [field])),
-      )}
-      className="space-y-2"
-    >
-      <FormField label={label} error={errors[field]?.message ?? errors.root?.message}>
-        <textarea rows={3} className="input" {...register(field, reasonRules)} />
-      </FormField>
-      <div className="flex gap-2">
-        <button type="submit" className="btn btn-danger" disabled={isBusy}>
-          {button}
-        </button>
-        <button type="button" className="btn" onClick={onCancel}>
-          Cancel
-        </button>
-      </div>
-    </form>
-  );
-}
+const fixed = (minutes) => (minutes / 60).toFixed(2);
 
 export default function ReviewDrawer({ item, onClose }) {
   const { user } = useAuth();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
-  const [reasonAction, setReasonAction] = useState(null);
+  const [text, setText] = useState('');
+  const [problem, setProblem] = useState('');
   const { _id: employeeId, name } = item.employee;
 
   const day = useQuery({
@@ -76,87 +30,127 @@ export default function ReviewDrawer({ item, onClose }) {
       showToast(result.status === 'draft' ? 'Day reopened' : `Day ${result.status}`, 'success');
       onClose();
     },
-    // Also after a failure: someone else may have acted on the day.
+    onError: (error) => setProblem(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['approvals'] }),
   });
 
+  // BR-12: 5 to 500 characters.
+  const withReason = (action, field) => {
+    const length = text.trim().length;
+    if (length < 5 || length > 500) return setProblem('Write 5 to 500 characters');
+    setProblem('');
+    return review.mutate({ action, extra: { [field]: text.trim() } });
+  };
+
+  const data = day.data;
+  const isReopen = data?.status === 'approved' && user.role === 'admin';
+
   return (
-    <Modal title={name} onClose={onClose} variant="drawer">
+    <aside className="card p-6">
       {day.isPending && <Loading />}
       {day.error && <ErrorState error={day.error} onRetry={day.refetch} />}
-      {day.data && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="font-semibold">
-              {formatDate(day.data.workDate, { weekday: 'long', day: 'numeric', month: 'long' })}
-            </p>
-            <StatusBadge status={day.data.status} />
+      {data && (
+        <div className="space-y-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="eyebrow !text-[15px]">{name}</p>
+              <p className="text-ink-muted">
+                {formatDate(data.workDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+              </p>
+            </div>
+            <StatusBadge status={data.status} />
           </div>
-          <p className="text-sm text-ink-muted">
-            {toHours(day.data.totalMinutes)} hours, {day.data.dayType} day
-          </p>
 
-          {day.data.entries.length === 0 ? (
+          {data.entries.length === 0 ? (
             <EmptyState>No entries on this day.</EmptyState>
           ) : (
-            <ul className="divide-y divide-line">
-              {day.data.entries.map((entry) => (
-                <li key={entry._id} className="py-2 text-sm">
-                  <p className="flex justify-between gap-2 font-medium">
-                    <span>
-                      {entry.project.code} · {entry.task.name}
-                    </span>
-                    <span>{toHours(entry.minutes)}h</span>
-                  </p>
-                  {entry.note && <p className="break-words text-ink-muted">{entry.note}</p>}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {day.data.reviewComment && (
-            <p className="text-sm break-words">Review comment: {day.data.reviewComment}</p>
-          )}
-
-          {reasonAction ? (
-            <ReasonForm
-              action={reasonAction}
-              isBusy={review.isPending}
-              onCancel={() => setReasonAction(null)}
-              onSubmit={(extra, onError) =>
-                review.mutate({ action: reasonAction, extra }, { onError })
-              }
-            />
-          ) : (
-            <div className="flex gap-2">
-              {day.data.status === 'submitted' && (
-                <>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    disabled={review.isPending}
-                    onClick={() => review.mutate({ action: 'approve' })}
-                  >
-                    Approve
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    onClick={() => setReasonAction('reject')}
-                  >
-                    Reject
-                  </button>
-                </>
-              )}
-              {day.data.status === 'approved' && user.role === 'admin' && (
-                <button type="button" className="btn" onClick={() => setReasonAction('reopen')}>
-                  Reopen
-                </button>
-              )}
+            <div className="rounded-lg border border-line">
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">Entries of the day</caption>
+                <thead className="border-b border-line">
+                  <tr>
+                    <th scope="col">Project</th>
+                    <th scope="col">Task</th>
+                    <th scope="col" className="text-right">Hours</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.entries.map((entry) => (
+                    <tr key={entry._id} className="border-b border-line">
+                      <td>{entry.project.code}</td>
+                      <td>{entry.task.name}</td>
+                      <td className="text-right font-semibold tabular-nums">{fixed(entry.minutes)}</td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td className="eyebrow">Total</td>
+                    <td />
+                    <td className="text-right font-semibold tabular-nums">{fixed(data.totalMinutes)}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           )}
+
+          {data.reviewComment && (
+            <p className="text-sm break-words">Review comment: {data.reviewComment}</p>
+          )}
+
+          {(data.status === 'submitted' || isReopen) && (
+            <>
+              <div>
+                <label htmlFor="review-text" className="mb-2 block text-sm font-semibold">
+                  {isReopen
+                    ? 'Reason for reopening (5 to 500 characters)'
+                    : 'Rejection comment (5 to 500 characters, required to reject)'}
+                </label>
+                <textarea
+                  id="review-text"
+                  rows={3}
+                  className="input"
+                  placeholder={isReopen ? 'Why is it reopened?' : 'Explain what needs to change'}
+                  value={text}
+                  aria-invalid={problem ? true : undefined}
+                  onChange={(event) => setText(event.target.value)}
+                />
+                {problem && <p className="mt-1 text-xs text-danger">{problem}</p>}
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {isReopen ? (
+                  <button
+                    type="button"
+                    className="btn btn-primary col-span-2"
+                    disabled={review.isPending}
+                    onClick={() => withReason('reopen', 'reason')}
+                  >
+                    Reopen day
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={review.isPending}
+                      onClick={() => review.mutate({ action: 'approve' })}
+                    >
+                      Approve day
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={review.isPending}
+                      onClick={() => withReason('reject', 'comment')}
+                    >
+                      Reject with comment
+                    </button>
+                  </>
+                )}
+              </div>
+            </>
+          )}
+          <p className="text-xs text-ink-muted">Total {toHours(data.totalMinutes)} hours, {data.dayType} day</p>
         </div>
       )}
-    </Modal>
+    </aside>
   );
 }

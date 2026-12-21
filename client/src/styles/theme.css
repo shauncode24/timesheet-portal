@@ -2,52 +2,117 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Removes Tailwind's default palette, so only the colours below have classes. */
   --color-*: initial;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  --color-surface: #ffffff;
-  --color-surface-muted: #f4f6f8;
-  --color-line: #dde2e8;
-  --color-ink: #17202a;
-  --color-ink-muted: #5b6775;
-  --color-accent: #2456c9;
+  --color-surface: #fffefa;
+  --color-surface-muted: #f1eee7;
+  --color-sidebar: #faf8f3;
+  --color-line: #ddd8cc;
+  --color-line-strong: #b9b4a6;
+  --color-ink: #1f2420;
+  --color-ink-muted: #5d625e;
+  --color-heading: #3a4170;
+  --color-accent: #1b2550;
   --color-accent-contrast: #ffffff;
+  --color-accent-soft: #e4e6f4;
   --color-success: #1b7f4b;
-  --color-warning: #9a6200;
-  --color-danger: #b3261e;
+  --color-success-soft: #cfeadb;
+  --color-warning: #9a5a00;
+  --color-warning-soft: #f5d79b;
+  --color-danger: #8f2a14;
+  --color-danger-soft: #f9d5c7;
+  --color-danger-wash: #fff4ef;
+  --color-info: #1f3f8f;
+  --color-info-soft: #d9e4f7;
+  --color-neutral-soft: #e6e3da;
 }
 
 @layer base {
   body {
+    font-family: var(--font-sans);
     background-color: var(--color-surface-muted);
     color: var(--color-ink);
   }
-
+  h1,
+  h2.serif {
+    font-family: var(--font-serif);
+  }
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+  th[scope='col'] {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-heading);
+    padding: 1rem 0.75rem;
+  }
+  th[scope='col'] button {
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+  }
+  td {
+    padding: 0.9rem 0.75rem;
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-1 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex cursor-pointer items-center justify-center gap-1 rounded-md border border-accent bg-surface px-4 py-2.5 text-sm font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-60;
   }
-
   .btn-primary {
     @apply border-accent bg-accent text-accent-contrast;
   }
-
   .btn-danger {
     @apply border-danger text-danger;
   }
-
   .input {
-    @apply w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink aria-invalid:border-danger disabled:opacity-60;
+    @apply w-full rounded-md border border-line-strong bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted aria-invalid:border-danger disabled:opacity-60;
   }
-
   .card {
-    @apply rounded-lg border border-line bg-surface p-4;
+    @apply rounded-lg border border-line bg-surface p-5;
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold tracking-[0.1em] text-heading uppercase;
+  }
+  .page-title {
+    font-family: var(--font-serif);
+    @apply text-[2rem] leading-tight font-semibold;
+  }
+  .badge {
+    @apply inline-block rounded px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase;
+  }
+  .badge-approved,
+  .badge-active {
+    @apply bg-success-soft text-success;
+  }
+  .badge-submitted,
+  .badge-pending,
+  .badge-on_hold {
+    @apply bg-info-soft text-info;
+  }
+  .badge-rejected,
+  .badge-missing {
+    @apply bg-danger-soft text-danger;
+  }
+  .badge-draft,
+  .badge-completed,
+  .badge-archived,
+  .badge-inactive {
+    @apply bg-neutral-soft text-ink-muted;
+  }
+  .alert-box {
+    @apply rounded-lg border border-danger-soft bg-danger-wash px-3 py-2.5 text-sm text-danger;
+  }
+  .nav-section {
+    @apply px-3 pt-5 pb-2 text-[11px] font-semibold tracking-[0.12em] text-ink-muted uppercase;
   }
 }
 
@@ -55,51 +120,22 @@
   .dialog {
     @apply m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-lg border border-line bg-surface p-4 text-ink;
   }
-
-  /* A panel on the right edge, full width on small screens. */
   .drawer {
     @apply m-0 ml-auto h-full max-h-full w-full max-w-md overflow-y-auto border-l border-line bg-surface p-4 text-ink;
   }
-
   .dialog::backdrop,
   .drawer::backdrop {
     background-color: color-mix(in srgb, var(--color-ink) 45%, transparent);
   }
 }
 
-/* Monthly grid cell flags. Each also shows a letter, so colour is never the only sign. */
 @layer components {
-  .flag-ok {
-    background-color: color-mix(in srgb, var(--color-success) 18%, var(--color-surface));
-  }
-
-  .flag-under {
-    background-color: color-mix(in srgb, var(--color-warning) 22%, var(--color-surface));
-  }
-
-  .flag-missing {
-    background-color: color-mix(in srgb, var(--color-danger) 20%, var(--color-surface));
-  }
-
-  .flag-pending {
-    background-color: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface));
-  }
-
-  .flag-rejected {
-    background-color: var(--color-surface);
-    box-shadow: inset 0 0 0 2px var(--color-danger);
-  }
-
-  .flag-holiday {
-    background-color: color-mix(in srgb, var(--color-accent) 6%, var(--color-line));
-  }
-
-  .flag-weekend {
-    background-color: var(--color-surface-muted);
-  }
-
-  .flag-future {
-    background-color: var(--color-surface);
-    color: var(--color-ink-muted);
-  }
+  .flag-ok { background-color: var(--color-success-soft); }
+  .flag-under { background-color: var(--color-warning-soft); }
+  .flag-missing { background-color: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-danger); border-style: dashed; }
+  .flag-pending { background-color: var(--color-info-soft); }
+  .flag-rejected { background-color: var(--color-danger-soft); }
+  .flag-holiday,
+  .flag-weekend { background-color: var(--color-neutral-soft); }
+  .flag-future { background-color: var(--color-surface); color: var(--color-ink-muted); }
 }
