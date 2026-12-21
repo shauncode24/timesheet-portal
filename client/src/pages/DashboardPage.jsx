@@ -66,7 +66,7 @@ export default function DashboardPage() {
         <Link to="/timesheet" className="btn btn-primary">Log today’s time</Link>
       </PageHeader>
 
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="flex flex-nowrap gap-4">
         <Stat label="Today" value={`${data.today.hours.toFixed(2)} h`} to="/timesheet"
           note={isWeekend ? 'Weekend · entries optional' : undefined}>
           {!isWeekend && <StatusBadge status={data.today.status} />}
@@ -75,20 +75,19 @@ export default function DashboardPage() {
         <Stat label="Missing days (14 d)" value={data.missingDays} tone="text-warning"
           note="Working days with no entries" to="/timesheet" />
         <Stat label="Rejected days" value={data.rejectedDays} tone="text-danger" note="Needs your edit" to="/timesheet" />
+        {manager && (
+          <>
+            <Stat label="Awaiting approval" value={data.awaitingApproval} tone="text-info"
+              note="Days from your direct reports" to="/approvals" />
+            {user.role === 'admin' && (
+              <>
+                <Stat label="Active employees" value={data.activeEmployees} note="Admin overview" to="/admin/employees" />
+                <Stat label="Active projects" value={data.activeProjects} note="Admin overview" to="/admin/projects" />
+              </>
+            )}
+          </>
+        )}
       </ul>
-
-      {manager && (
-        <ul className="mt-4 grid gap-4 sm:grid-cols-3">
-          <Stat label="Awaiting approval" value={data.awaitingApproval} tone="text-info"
-            note="Days from your direct reports" to="/approvals" />
-          {user.role === 'admin' && (
-            <>
-              <Stat label="Active employees" value={data.activeEmployees} note="Admin overview" to="/admin/employees" />
-              <Stat label="Active projects" value={data.activeProjects} note="Admin overview" to="/admin/projects" />
-            </>
-          )}
-        </ul>
-      )}
 
       <div className="card mt-6">
         <h2 className="eyebrow mb-2 !text-[13px]">Needs your attention</h2>
