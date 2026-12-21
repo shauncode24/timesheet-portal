@@ -204,7 +204,6 @@ helmet headers, a CORS allowlist (`CLIENT_ORIGIN`), a 100 kb body limit, `expres
 
 - No leave management, payroll or notifications. Passwords are reset by an admin.
 - The daily cap uses conditional updates and compensation, not transactions, so a crash between steps can leave a day total out of step with its entries. `npm run reconcile` finds and repairs this.
-- The 8 to 10 hour band is advisory: days outside it can be submitted and are flagged in reports.
 - All dates use one organisation timezone; multi-timezone organisations are not supported.
 - Not deployed; the app runs locally.
 - The manual QA items listed above have not been repeated since the last rule change.
